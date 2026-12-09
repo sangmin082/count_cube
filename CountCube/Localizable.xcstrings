@@ -1,0 +1,854 @@
+{
+  "sourceLanguage": "ko",
+  "strings": {
+    "%@초 · 오답 %lld번 · 정답은 %lld개": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@s · %lld wrong · the answer was %lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@초 · 오답 %lld번 · 정답은 %lld개"
+          }
+        }
+      }
+    },
+    "%lld위": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "#%lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld위"
+          }
+        }
+      }
+    },
+    "%lld판 · 순위 밖": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld played · unranked"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld판 · 순위 밖"
+          }
+        }
+      }
+    },
+    "%lld판 · 최고 %lld위 · 1위 %lld번": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld played · best #%lld · %lld wins"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld판 · 최고 %lld위 · 1위 %lld번"
+          }
+        }
+      }
+    },
+    "15명이 먼저 맞혔습니다 · 정답은 %lld개": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 players got there first · the answer was %lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15명이 먼저 맞혔습니다 · 정답은 %lld개"
+          }
+        }
+      }
+    },
+    "20명이 한 문제를 두고 겨루기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "20 players, one puzzle"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "20명이 한 문제를 두고 겨루기"
+          }
+        }
+      }
+    },
+    "개": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cubes"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개"
+          }
+        }
+      }
+    },
+    "게임이 끝나면 칸마다 높이가 적힌 풀이가 나옵니다. 어디서 잘못 셌는지 확인해 보세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After the game each column shows its height, so you can see where your count went wrong."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "게임이 끝나면 칸마다 높이가 적힌 풀이가 나옵니다. 어디서 잘못 셌는지 확인해 보세요."
+          }
+        }
+      }
+    },
+    "곧 문제가 공개됩니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The puzzle is about to be revealed"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "곧 문제가 공개됩니다"
+          }
+        }
+      }
+    },
+    "규칙": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rules"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "규칙"
+          }
+        }
+      }
+    },
+    "규칙 보기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rules"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "규칙 보기"
+          }
+        }
+      }
+    },
+    "기록 없음": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No games yet"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기록 없음"
+          }
+        }
+      }
+    },
+    "나": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나"
+          }
+        }
+      }
+    },
+    "나가기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나가기"
+          }
+        }
+      }
+    },
+    "다섯 줄로 끝나는 규칙": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Five short rules"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다섯 줄로 끝나는 규칙"
+          }
+        }
+      }
+    },
+    "닫기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫기"
+          }
+        }
+      }
+    },
+    "딜러: 20명이 단말기를 들고 기다립니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dealer: 20 players are holding their terminals"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "딜러: 20명이 단말기를 들고 기다립니다"
+          }
+        }
+      }
+    },
+    "딜러: 문제가 공개되었습니다. 아직 정답자가 없습니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dealer: The puzzle is out. No correct answers yet"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "딜러: 문제가 공개되었습니다. 아직 정답자가 없습니다"
+          }
+        }
+      }
+    },
+    "딜러: 플레이어 %lld 정답 · %lld위": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dealer: Player %lld is correct · #%lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "딜러: 플레이어 %lld 정답 · %lld위"
+          }
+        }
+      }
+    },
+    "문제 공개": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The reveal"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문제 공개"
+          }
+        }
+      }
+    },
+    "보이지 않는 큐브까지 모두 셉니다. 큐브는 바닥이나 다른 큐브 위에만 놓입니다. 떠 있는 큐브도, 속이 빈 곳도 없습니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Count every cube, including the ones you can't see. Cubes only rest on the floor or on other cubes: nothing floats and nothing is hollow."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보이지 않는 큐브까지 모두 셉니다. 큐브는 바닥이나 다른 큐브 위에만 놓입니다. 떠 있는 큐브도, 속이 빈 곳도 없습니다."
+          }
+        }
+      }
+    },
+    "보이지 않는 큐브까지, 누구보다 먼저": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every cube, even the hidden ones. Faster than anyone."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보이지 않는 큐브까지, 누구보다 먼저"
+          }
+        }
+      }
+    },
+    "보통": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보통"
+          }
+        }
+      }
+    },
+    "새 기록": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NEW BEST"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 기록"
+          }
+        }
+      }
+    },
+    "순위": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ranking"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "순위"
+          }
+        }
+      }
+    },
+    "순위 밖": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unranked"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "순위 밖"
+          }
+        }
+      }
+    },
+    "순위전": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ranked"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "순위전"
+          }
+        }
+      }
+    },
+    "순위전에서는 20명이 같은 문제를 동시에 풉니다. 먼저 맞힌 순서대로 순위가 정해지고, 15명이 맞히면 게임이 끝납니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In a ranked game 20 players solve the same puzzle at once. Rank follows the order of correct answers, and the game ends once 15 players are correct."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "순위전에서는 20명이 같은 문제를 동시에 풉니다. 먼저 맞힌 순서대로 순위가 정해지고, 15명이 맞히면 게임이 끝납니다."
+          }
+        }
+      }
+    },
+    "숫자판으로 큐브의 개수를 입력하고 제출합니다. 맞았는지 틀렸는지는 바로 알려 줍니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type the number of cubes on the keypad and enter it. You're told right away whether it's correct."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "숫자판으로 큐브의 개수를 입력하고 제출합니다. 맞았는지 틀렸는지는 바로 알려 줍니다."
+          }
+        }
+      }
+    },
+    "쉬움": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Easy"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "쉬움"
+          }
+        }
+      }
+    },
+    "쌓여 있는 큐브가 모두 몇 개인지, 누구보다 먼저 맞히는 게임입니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Work out how many cubes are in the pile, before anyone else does."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "쌓여 있는 큐브가 모두 몇 개인지, 누구보다 먼저 맞히는 게임입니다."
+          }
+        }
+      }
+    },
+    "어려움": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hard"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어려움"
+          }
+        }
+      }
+    },
+    "연습": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Practice"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연습"
+          }
+        }
+      }
+    },
+    "오답": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrong answers"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오답"
+          }
+        }
+      }
+    },
+    "오답! %lld초 뒤에 다시 입력": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrong! Try again in %llds"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오답! %lld초 뒤에 다시 입력"
+          }
+        }
+      }
+    },
+    "오답은 20초 잠금 · 먼저 맞힌 순서대로 순위 · 15명이 맞히면 종료": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrong answer: 20s lockout · ranked by who answers first · ends at 15 correct"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오답은 20초 잠금 · 먼저 맞힌 순서대로 순위 · 15명이 맞히면 종료"
+          }
+        }
+      }
+    },
+    "요령": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tips"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요령"
+          }
+        }
+      }
+    },
+    "정답 입력": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answering"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정답 입력"
+          }
+        }
+      }
+    },
+    "정답!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correct!"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정답!"
+          }
+        }
+      }
+    },
+    "정답자": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correct"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정답자"
+          }
+        }
+      }
+    },
+    "제출": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제출"
+          }
+        }
+      }
+    },
+    "지우기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지우기"
+          }
+        }
+      }
+    },
+    "찍지 마세요. 오답 한 번의 20초면 다섯 명쯤이 앞질러 갑니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't guess. The 20 seconds from one wrong answer lets about five players pass you."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "찍지 마세요. 오답 한 번의 20초면 다섯 명쯤이 앞질러 갑니다."
+          }
+        }
+      }
+    },
+    "최고 기록 %@초": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best %@s"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최고 기록 %@초"
+          }
+        }
+      }
+    },
+    "카운트다운이 끝나면 큐브 더미가 공개되고 시계가 돌기 시작합니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When the countdown ends the pile is revealed and the clock starts."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카운트다운이 끝나면 큐브 더미가 공개되고 시계가 돌기 시작합니다."
+          }
+        }
+      }
+    },
+    "칸마다 높이를 읽어 줄 단위로 더하면 빠뜨리지 않습니다. 윗면이 보이는 칸은 그 아래가 바닥까지 꽉 차 있습니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read each column's height and add them up row by row so you don't miss any. If you can see a top face, everything beneath it is filled down to the floor."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "칸마다 높이를 읽어 줄 단위로 더하면 빠뜨리지 않습니다. 윗면이 보이는 칸은 그 아래가 바닥까지 꽉 차 있습니다."
+          }
+        }
+      }
+    },
+    "큐브 더미": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cube pile"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "큐브 더미"
+          }
+        }
+      }
+    },
+    "큐브 세기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cube Count"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "큐브 세기"
+          }
+        }
+      }
+    },
+    "틀리면 20초 동안 답을 낼 수 없습니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A wrong answer locks you out for 20 seconds."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "틀리면 20초 동안 답을 낼 수 없습니다."
+          }
+        }
+      }
+    },
+    "플레이어 %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Player %lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플레이어 %lld"
+          }
+        }
+      }
+    },
+    "한 판 더": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play again"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 판 더"
+          }
+        }
+      }
+    },
+    "혼자서 시간 재기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo, against the clock"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "혼자서 시간 재기"
+          }
+        }
+      }
+    },
+    "홈으로": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈으로"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
