@@ -38,6 +38,8 @@ STRINGS = {
     "딜러: 20명이 단말기를 들고 기다립니다": "Dealer: 20 players are holding their terminals",
     "딜러: 플레이어 %lld 정답 · %lld위": "Dealer: Player %lld is correct · #%lld",
     "딜러: 문제가 공개되었습니다. 아직 정답자가 없습니다": "Dealer: The puzzle is out. No correct answers yet",
+    "딜러: 정답입니다. %lld위로 확정되었습니다": "Dealer: Correct. You finish #%lld",
+    "딜러: 15명이 정답을 맞혀 게임을 종료합니다": "Dealer: 15 players are correct. The game is over",
     "곧 문제가 공개됩니다": "The puzzle is about to be revealed",
     "큐브 더미": "Cube pile",
     "오답! %lld초 뒤에 다시 입력": "Wrong! Try again in %llds",

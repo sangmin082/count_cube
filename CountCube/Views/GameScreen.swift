@@ -106,6 +106,10 @@ struct GameScreen: View {
 
     private var dealerLine: LocalizedStringKey {
         if case .countdown = model.phase { return "딜러: 20명이 단말기를 들고 기다립니다" }
+        if model.phase == .finished {
+            if let rank = model.playerRank { return "딜러: 정답입니다. \(rank)위로 확정되었습니다" }
+            return "딜러: 15명이 정답을 맞혀 게임을 종료합니다"
+        }
         if let news = model.news {
             return "딜러: 플레이어 \(news.number) 정답 · \(news.rank)위"
         }
