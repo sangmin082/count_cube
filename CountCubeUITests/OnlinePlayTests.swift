@@ -66,11 +66,14 @@ final class OnlinePlayTests: XCTestCase {
         app.buttons["online"].tap()
         XCTAssertTrue(app.buttons["createRoom"].waitForExistence(timeout: 5))
         shot("10-online-lobby")
-        app.buttons["createRoom"].tap()
 
-        // 무료 서버가 잠들어 있으면 깨어나는 데 최대 1분 정도 걸린다
+        // 무료 서버가 잠들어 있으면 깨어나는 데 1분쯤 걸리고 그동안 연결이 실패할 수 있다. 몇 번 다시 만든다
         let codeLabel = app.staticTexts["createdRoomCode"]
-        XCTAssertTrue(codeLabel.waitForExistence(timeout: 120), "방코드가 나타나지 않았습니다")
+        for _ in 0..<4 where !codeLabel.exists {
+            if app.buttons["createRoom"].waitForExistence(timeout: 5) { app.buttons["createRoom"].tap() }
+            _ = codeLabel.waitForExistence(timeout: 60)
+        }
+        XCTAssertTrue(codeLabel.exists, "방코드가 나타나지 않았습니다")
         let code = codeLabel.label
         XCTAssertEqual(code.count, 6)
         shot("11-online-room")
