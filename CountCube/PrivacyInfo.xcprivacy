@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- 추적·데이터 수집 없음 · 네트워크 사용 없음 -->
+	<!-- 추적·데이터 수집 없음 (함께 하기는 답을 맞힌 시간을 전달하는 릴레이 서버만 사용) -->
 	<key>NSPrivacyTracking</key>
 	<false/>
 	<key>NSPrivacyCollectedDataTypes</key>

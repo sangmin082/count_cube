@@ -13,7 +13,7 @@ let package = Package(
         .target(
             name: "CountCubeCore",
             path: "CountCube",
-            exclude: ["App", "Views", "Assets.xcassets", "Info.plist", "PrivacyInfo.xcprivacy",
+            exclude: ["App", "Views", "Online", "Assets.xcassets", "Info.plist", "PrivacyInfo.xcprivacy",
                       "InfoPlist.xcstrings", "Localizable.xcstrings"],
             sources: ["Engine"]
         ),

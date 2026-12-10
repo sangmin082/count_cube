@@ -2,7 +2,9 @@ import SwiftUI
 
 struct HomeView: View {
     @AppStorage("level") private var level: Level = .normal
-    @State private var showRules = false
+    @AppStorage("locksOnWrong") private var locksOnWrong = false
+    @AppStorage("tutorialSeen") private var tutorialSeen = false
+    @State private var showTutorial = false
     /// 게임에서 돌아오면 기록을 다시 읽는다
     @State private var statsTick = 0
 
@@ -24,7 +26,7 @@ struct HomeView: View {
 
                     Spacer()
 
-                    Text("오답은 20초 잠금 · 먼저 맞힌 순서대로 순위 · 15명이 맞히면 종료")
+                    Text("먼저 맞힌 사람이 이깁니다 · 함께 하기는 방장의 난이도와 오답 잠금을 따릅니다")
                         .font(.caption)
                         .foregroundStyle(Theme.inkSoft)
                         .padding(.bottom, 20)
@@ -32,8 +34,15 @@ struct HomeView: View {
                 .padding(.horizontal, 28)
             }
             .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $showRules) { RulesView() }
-            .onAppear { statsTick += 1 }
+            .sheet(isPresented: $showTutorial) { TutorialView() }
+            .onAppear {
+                statsTick += 1
+                // 처음 켰을 때는 튜토리얼부터 (UI 테스트에서는 건너뛴다)
+                if !tutorialSeen, !ProcessInfo.processInfo.arguments.contains("-uiTest") {
+                    tutorialSeen = true
+                    showTutorial = true
+                }
+            }
         }
         .tint(Theme.ink)
     }
@@ -64,73 +73,59 @@ struct HomeView: View {
     private var menu: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button {
-                showRules = true
+                showTutorial = true
             } label: {
-                rowLabel(title: "규칙 보기", detail: "다섯 줄로 끝나는 규칙")
+                rowLabel(title: "튜토리얼", detail: "세는 법을 네 장으로")
             }
+            .accessibilityIdentifier("tutorial")
             NavigationLink {
-                GameScreen(mode: .race, level: level)
+                GameScreen(level: level, locksOnWrong: locksOnWrong)
             } label: {
-                rowLabel(title: "순위전", detail: "20명이 한 문제를 두고 겨루기")
+                rowLabel(title: "혼자 하기", detail: soloDetail)
             }
-            .accessibilityIdentifier("race")
+            .accessibilityIdentifier("solo")
+            NavigationLink {
+                OnlineScreen(level: level, locksOnWrong: locksOnWrong)
+            } label: {
+                rowLabel(title: "함께 하기", detail: "방코드로 친구와 대결")
+            }
+            .accessibilityIdentifier("online")
+            Rectangle().fill(Theme.hairline).frame(height: 1)
 
             HStack(spacing: 20) {
                 ForEach(Level.allCases, id: \.self) { item in
-                    let isSelected = level == item
-                    Button {
-                        level = item
-                        Haptics.tap()
-                    } label: {
-                        Text(item.label)
-                            .font(.system(.subheadline, weight: isSelected ? .bold : .regular))
-                            .foregroundStyle(isSelected ? Theme.accent : Theme.inkSoft)
-                            .overlay(alignment: .bottom) {
-                                if isSelected {
-                                    Rectangle().fill(Theme.accent).frame(height: 2).offset(y: 4)
-                                }
-                            }
-                    }
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
-                    .accessibilityIdentifier("level-\(item.rawValue)")
+                    option(item.label, isSelected: level == item) { level = item }
+                        .accessibilityIdentifier("level-\(item.rawValue)")
                 }
                 Spacer()
-                record
+                option("오답 잠금 20초", isSelected: locksOnWrong) { locksOnWrong.toggle() }
+                    .accessibilityIdentifier("lockToggle")
             }
-            .padding(.top, 2)
-            .padding(.bottom, 18)
-
-            NavigationLink {
-                GameScreen(mode: .practice, level: level)
-            } label: {
-                rowLabel(title: "연습", detail: practiceDetail)
-            }
-            .accessibilityIdentifier("practice")
-            Rectangle().fill(Theme.hairline).frame(height: 1)
+            .padding(.top, 14)
         }
     }
 
-    private var record: some View {
-        let stats = Stats.race(for: level)
-        return Group {
-            if stats.plays == 0 {
-                Text("기록 없음")
-            } else if stats.best == 0 {
-                Text("\(stats.plays)판 · 순위 밖")
-            } else {
-                Text("\(stats.plays)판 · 최고 \(stats.best)위 · 1위 \(stats.firsts)번")
-            }
+    private func option(_ label: LocalizedStringKey, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            action()
+            Haptics.tap()
+        } label: {
+            Text(label)
+                .font(.system(.subheadline, weight: isSelected ? .bold : .regular))
+                .foregroundStyle(isSelected ? Theme.accent : Theme.inkSoft)
+                .overlay(alignment: .bottom) {
+                    if isSelected {
+                        Rectangle().fill(Theme.accent).frame(height: 2).offset(y: 4)
+                    }
+                }
         }
-        .font(.caption.monospacedDigit())
-        .foregroundStyle(Theme.inkSoft)
-        .id(statsTick)
-        .accessibilityIdentifier("record")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    private var practiceDetail: LocalizedStringKey {
+    private var soloDetail: LocalizedStringKey {
         // statsTick을 읽어 두어 게임에서 돌아오면 다시 계산한다
         _ = statsTick
-        if let best = Stats.practiceBest(for: level) {
+        if let best = Stats.soloBest(for: level) {
             let seconds = best.secondsText
             return "최고 기록 \(seconds)초"
         }

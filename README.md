@@ -3,21 +3,21 @@
 쌓여 있는 큐브가 모두 몇 개인지, 누구보다 먼저 맞히는 게임. SwiftUI로 만든 네이티브 iOS 게임.
 
 - Bundle ID: `com.countcube.game`
-- 데이터 수집 없음 · 네트워크 사용 없음 · 한국어/영어
+- 데이터 수집 없음 · 한국어/영어 · 함께 하기만 네트워크 사용
 
 ## 게임 규칙
 
-- 문제가 공개되면 큐브의 개수를 세어 숫자판(단말기)으로 입력한다.
-- 정답 여부는 바로 알려 준다. **오답이면 20초 동안 답을 낼 수 없다.**
-- 20명이 같은 문제를 동시에 풀고, **먼저 맞힌 순서대로 순위**가 정해진다.
-- **15명이 정답을 맞히면 게임이 끝난다.** 그때까지 못 맞히면 순위 밖.
+- 문제가 공개되면 큐브의 개수를 세어 숫자판(단말기)으로 입력한다. 정답 여부는 바로 알려 준다.
+- **혼자 하기**: 맞힐 때까지 걸린 시간을 잰다. 난이도별 최고 기록이 남는다.
+- **함께 하기**: 방코드로 만난 두 사람에게 같은 문제가 동시에 공개되고, **먼저 맞힌 사람이 이긴다.**
+- **오답 잠금**(선택, 기본은 꺼짐): 켜면 오답을 낼 때마다 20초 동안 답을 낼 수 없다.
 
-규칙에 적혀 있지 않아 이 앱에서 정한 것:
+이 앱에서 정한 것:
 
-- 함께 푸는 사람은 나를 뺀 19명의 가상 플레이어다. 큐브가 많을수록 오래 걸리고, 넷에 한 번꼴로 오답을 내 20초를 잃는다.
 - 큐브는 바닥이나 다른 큐브 위에만 놓인다(떠 있는 큐브·속이 빈 곳 없음).
 - 모든 칸의 윗면이 30% 넘게 보이는 문제만 낸다. 그래서 그림만 보고 답이 하나로 정해진다.
 - 난이도: 쉬움 3×3(8~16개) · 보통 4×4(20~34개) · 어려움 5×5(38~64개)
+- 함께 하기의 난이도와 오답 잠금은 방장(방을 만든 사람)의 설정을 따른다.
 - 게임이 끝나면 칸마다 높이를 적은 풀이를 보여 준다.
 
 ## 앱 구성
@@ -25,15 +25,33 @@
 ```
 CountCube/
   App/      CountCubeApp.swift
-  Engine/   Puzzle.swift(큐브 더미·가려짐 판정·문제 만들기) Race.swift(경쟁자·순위·종료 조건)
-  Views/    HomeView / GameScreen + GameModel / CubeStackView(등각 투영 그림) / RulesView / Theme / Haptics / Stats
+  Engine/   Puzzle.swift(큐브 더미·가려짐 판정·문제 만들기) Match.swift(규칙 상수·대결 승패·받은 문제 검증)
+  Online/   RoomClient(WebSocket 클라이언트) OnlineConfig(서버 주소·게임 이름)
+  Views/    HomeView / TutorialView / GameScreen + GameModel / OnlineScreen / CubeStackView(등각 투영 그림)
+            / Keypad / Theme / Haptics / Stats
 Tests/CountCubeCoreTests/   엔진 단위 테스트 (Package.swift)
 CountCubeUITests/           시뮬레이터에서 눌러 보는 테스트 + 스크린샷
-scripts/                    strings.py(번역표 → xcstrings) icon.py(아이콘) asc.py(App Store Connect)
+scripts/                    strings.py(번역표 → xcstrings) icon.py(아이콘) asc.py(App Store Connect) tester.py(내부 테스터)
 ```
 
-- **순위전**: 카운트다운 뒤 문제 공개. 화면 위에 정답자 수(○/15)와 딜러의 안내가 나온다. 난이도별 기록(판 수·최고 순위·1위 횟수)
-- **연습**: 경쟁자 없이 시간만 잰다. 난이도별 최고 기록
+- **튜토리얼**: 가려진 큐브 → 칸마다 높이 읽기 → 직접 세어 보기 → 게임 방법, 네 장. 처음 켜면 자동으로 뜬다
+
+### 함께 하기 서버
+
+리버스 체스의 릴레이 서버(`sangmin082/reverse_chess`의 `server/`, Render 배포
+`wss://reverse-chess-server.onrender.com`)를 함께 쓴다. 서버는 내용을 해석하지 않고 전달만 하며,
+**한 방에 두 명**만 들어간다(세 명 이상이 하려면 서버를 고쳐야 한다).
+
+오가는 메시지(모두 `move`에 담는다):
+
+1. 방장 → `{"start":{"level":"easy","size":3,"heights":[…],"lock":false}}` 문제와 규칙.
+   받은 쪽은 그림만으로 답이 정해지는 문제인지 확인하고, 양쪽 모두 3초 카운트다운 뒤 공개한다
+2. 오답을 내면 → `{"wrong":지금까지의 오답 수}`
+3. 정답을 맞히면 → `{"done":걸린 시간(초)}`. 받은 쪽은 그 판이 끝난다.
+   거의 동시에 맞혀 서로의 `done`이 엇갈리면 걸린 시간이 짧은 쪽이, 똑같으면 방장이 이긴다
+4. 한 판 더 → `{"rematch":true}`. 둘 다 보내면 방장이 새 문제를 낸다
+
+시간은 각자 자기 화면에 문제가 공개된 때부터 재므로 전송 지연이 승패를 바꾸지 않는다.
 
 ### 문구 고치기
 
@@ -50,5 +68,6 @@ CI (GitHub Actions):
 - `.github/workflows/ios.yml` — push/PR 시 엔진 테스트 + 서명 없이 컴파일 검증
 - `.github/workflows/ui-tests.yml` — 시뮬레이터에서 주요 흐름을 눌러 보고 스크린샷을 아티팩트로 남김
 - `.github/workflows/testflight.yml` — Actions 탭 Run workflow 또는 `v*` 태그 푸시 시 TestFlight 업로드
+- `.github/workflows/testers.yml` — TestFlight 내부 테스터 그룹을 만들고 계정 소유자를 넣음
 
 시크릿과 첫 배포 절차는 [docs/RELEASE.md](./docs/RELEASE.md) 참고.

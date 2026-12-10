@@ -1,65 +1,74 @@
 import SwiftUI
 
 enum GameMode: Equatable {
-    /// 19명의 경쟁자와 순위 다툼
-    case race
     /// 혼자서 시간 재기
-    case practice
+    case solo
+    /// 방코드로 만난 상대와 같은 문제 풀기. 방장이 문제를 낸다
+    case online(isHost: Bool)
 }
 
-/// 한 판의 진행: 카운트다운 → 문제 공개 → 답 입력(오답이면 20초 잠금) → 결과
+/// 한 판의 진행: (문제 기다리기 →) 카운트다운 → 문제 공개 → 답 입력 → 결과
 @MainActor
 final class GameModel: ObservableObject {
     enum Phase: Equatable {
+        /// 방장이 문제를 보내 주기를 기다리는 중
+        case waiting
         /// 문제 공개까지 남은 초
         case countdown(Int)
         case playing
         case finished
     }
 
-    /// 딜러가 알리는 소식: 경쟁자 한 명이 정답을 맞혔다
-    struct News: Equatable {
-        let number: Int
-        let rank: Int
-    }
-
-    static let countdownSeconds = 3.0
     static let maxDigits = 3
 
     let mode: GameMode
-    let level: Level
 
-    @Published private(set) var phase: Phase = .countdown(3)
-    @Published private(set) var puzzle: Puzzle
+    @Published private(set) var level: Level
+    /// 오답을 내면 20초 동안 답을 낼 수 없다
+    @Published private(set) var locksOnWrong: Bool
+    @Published private(set) var phase: Phase = .waiting
+    @Published private(set) var puzzle = Puzzle(rows: [[1]])
     /// 문제 공개 뒤 흐른 시간(초)
     @Published private(set) var elapsed = 0.0
     @Published private(set) var entry = ""
     /// 이 시각(elapsed 기준)까지 답을 낼 수 없다
     @Published private(set) var lockedUntil: Double?
     @Published private(set) var wrongCount = 0
-    /// 지금까지 정답을 맞힌 경쟁자 수
-    @Published private(set) var botsCorrect = 0
-    @Published private(set) var news: News?
     /// 내가 맞힌 시각. 못 맞히고 끝났으면 nil
     @Published private(set) var playerTime: Double?
-    @Published private(set) var playerRank: Int?
     @Published private(set) var isNewBest = false
 
-    private var race: Race?
-    private var openedAt: Date
+    // 함께 하기
+    @Published private(set) var rivalTime: Double?
+    @Published private(set) var rivalWrong = 0
+    @Published private(set) var rivalLeft = false
+    @Published private(set) var outcome: Outcome?
+    @Published private(set) var myWins = 0
+    @Published private(set) var rivalWins = 0
+    @Published private(set) var iWantRematch = false
+    @Published private(set) var rivalWantsRematch = false
 
-    init(mode: GameMode, level: Level) {
+    private let client: RoomClient?
+    private var openedAt = Date()
+    /// 이번 판을 시작할 때의 점수
+    private var scoreBefore = (mine: 0, rival: 0)
+
+    init(mode: GameMode, level: Level, locksOnWrong: Bool, client: RoomClient? = nil) {
         self.mode = mode
         self.level = level
-        let puzzle = Puzzle.generate(level: level)
-        self.puzzle = puzzle
-        race = mode == .race ? Race.simulate(puzzle: puzzle, level: level) : nil
-        openedAt = Date().addingTimeInterval(GameModel.countdownSeconds)
+        self.locksOnWrong = locksOnWrong
+        self.client = client
+        if mode != .online(isHost: false) {
+            startRound()
+        }
+        client?.onOpponentLeft = { [weak self] in self?.rivalDidLeave() }
+        client?.onRemoteEvent = { [weak self] in self?.receive($0) }
     }
 
     // MARK: - 화면에 보여 줄 값
 
-    var isRace: Bool { mode == .race }
+    var isOnline: Bool { mode != .solo }
+    private var isHost: Bool { mode == .online(isHost: true) }
 
     /// 잠금이 풀릴 때까지 남은 초(올림). 잠기지 않았으면 nil
     var lockRemaining: Int? {
@@ -69,21 +78,41 @@ final class GameModel: ObservableObject {
 
     var canType: Bool { phase == .playing && lockRemaining == nil }
 
-    /// 정답자 수 (나 포함)
-    var correctCount: Int {
-        min(Race.winners, botsCorrect + (playerRank == nil ? 0 : 1))
+    /// 한 판 더를 누를 수 있는가
+    var canRematch: Bool { phase == .finished && !rivalLeft && !iWantRematch }
+
+    // MARK: - 한 판 시작
+
+    /// 새 문제를 내고 카운트다운을 시작한다 (혼자 하기, 또는 방장)
+    private func startRound() {
+        let puzzle = Puzzle.generate(level: level)
+        client?.sendStart(puzzle: puzzle, level: level, lock: locksOnWrong)
+        begin(puzzle)
     }
 
-    /// 최종 순위표
-    var standings: [Standing] {
-        race?.standings(playerTime: playerTime) ?? []
+    private func begin(_ puzzle: Puzzle) {
+        self.puzzle = puzzle
+        openedAt = Date().addingTimeInterval(Rules.countdown)
+        phase = .countdown(Int(Rules.countdown))
+        elapsed = 0
+        entry = ""
+        lockedUntil = nil
+        wrongCount = 0
+        playerTime = nil
+        isNewBest = false
+        rivalTime = nil
+        rivalWrong = 0
+        outcome = nil
+        iWantRematch = false
+        rivalWantsRematch = false
+        scoreBefore = (myWins, rivalWins)
     }
 
     // MARK: - 시계
 
     /// 화면이 0.1초마다 부른다
     func tick(now: Date = Date()) {
-        guard phase != .finished else { return }
+        guard phase != .finished, phase != .waiting else { return }
         let t = now.timeIntervalSince(openedAt)
         guard t >= 0 else {
             phase = .countdown(Int((-t).rounded(.up)))
@@ -95,18 +124,6 @@ final class GameModel: ObservableObject {
         }
         elapsed = t
         if let lockedUntil, lockedUntil <= t { self.lockedUntil = nil }
-
-        guard let race else { return }
-        let correct = min(race.correctCount(at: t), Race.winners)
-        if correct > botsCorrect {
-            botsCorrect = correct
-            news = News(number: race.bots[correct - 1].number, rank: correct)
-        }
-        if correct >= Race.winners {
-            // 15명이 먼저 맞혔다
-            elapsed = race.closingTime
-            finish(time: nil, rank: nil)
-        }
     }
 
     // MARK: - 입력
@@ -128,49 +145,75 @@ final class GameModel: ObservableObject {
         tick(now: now)
         guard canType, let answer = Int(entry) else { return }
         if answer == puzzle.count {
-            if let race {
-                guard let rank = race.rank(finishingAt: elapsed) else { return }
-                finish(time: elapsed, rank: rank)
-            } else {
-                finish(time: elapsed, rank: nil)
-            }
+            playerTime = elapsed
+            client?.sendDone(time: elapsed)
+            finish()
         } else {
             wrongCount += 1
-            lockedUntil = elapsed + Race.lockout
             entry = ""
+            if locksOnWrong { lockedUntil = elapsed + Rules.lockout }
+            client?.sendWrong(count: wrongCount)
             Haptics.failure()
         }
     }
 
-    private func finish(time: Double?, rank: Int?) {
-        playerTime = time
-        playerRank = rank
+    /// 나나 상대가 정답을 맞혀 판이 끝났다. 거의 동시에 맞혔을 때는 상대의 시간이 뒤늦게 와서 다시 불린다.
+    private func finish() {
         phase = .finished
         lockedUntil = nil
-        if let race {
-            botsCorrect = min(race.correctCount(at: elapsed), Race.winners)
-            Stats.addRace(rank: rank, level: level)
-        } else if let time {
-            isNewBest = Stats.addPractice(time: time, level: level)
+        if isOnline {
+            outcome = Duel.outcome(mine: playerTime, theirs: rivalTime, iAmHost: isHost)
+            myWins = scoreBefore.mine + (outcome == .win ? 1 : 0)
+            rivalWins = scoreBefore.rival + (outcome == .lose ? 1 : 0)
+        } else if let playerTime {
+            isNewBest = Stats.addSolo(time: playerTime, level: level)
         }
-        if time != nil { Haptics.success() } else { Haptics.failure() }
+        if outcome == .lose { Haptics.failure() } else { Haptics.success() }
     }
 
-    /// 새 문제로 한 판 더
-    func restart() {
-        let puzzle = Puzzle.generate(level: level)
-        self.puzzle = puzzle
-        race = mode == .race ? Race.simulate(puzzle: puzzle, level: level) : nil
-        openedAt = Date().addingTimeInterval(GameModel.countdownSeconds)
-        phase = .countdown(Int(GameModel.countdownSeconds))
-        elapsed = 0
-        entry = ""
-        lockedUntil = nil
-        wrongCount = 0
-        botsCorrect = 0
-        news = nil
-        playerTime = nil
-        playerRank = nil
-        isNewBest = false
+    // MARK: - 한 판 더
+
+    func requestRematch() {
+        guard canRematch else { return }
+        guard isOnline else {
+            startRound()
+            return
+        }
+        iWantRematch = true
+        client?.sendRematch()
+        startNextIfAgreed()
+    }
+
+    /// 둘 다 원하면 방장이 새 문제를 낸다. 참가자는 그 문제가 오기를 기다린다.
+    private func startNextIfAgreed() {
+        if iWantRematch, rivalWantsRematch, isHost { startRound() }
+    }
+
+    // MARK: - 상대
+
+    private func receive(_ event: RoomClient.RemoteEvent) {
+        switch event {
+        case .start(let puzzle, let level, let lock):
+            guard !isHost, phase == .waiting || phase == .finished else { return }
+            self.level = level
+            locksOnWrong = lock
+            begin(puzzle)
+        case .done(let time):
+            guard phase == .playing || (phase == .finished && rivalTime == nil) else { return }
+            rivalTime = time
+            finish()
+        case .wrong(let count):
+            guard phase == .playing else { return }
+            rivalWrong = count
+        case .rematch:
+            guard phase == .finished else { return }
+            rivalWantsRematch = true
+            startNextIfAgreed()
+        }
+    }
+
+    private func rivalDidLeave() {
+        rivalLeft = true
+        iWantRematch = false
     }
 }

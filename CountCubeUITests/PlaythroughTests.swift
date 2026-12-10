@@ -9,7 +9,7 @@ final class PlaythroughTests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
         app = XCUIApplication()
-        // -uiTest: 큐브 더미의 접근성 값으로 정답을 읽을 수 있게 한다
+        // -uiTest: 큐브 더미의 접근성 값으로 정답을 읽을 수 있게 하고, 첫 실행 튜토리얼을 띄우지 않는다
         app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR", "-uiTest"]
         app.launch()
     }
@@ -21,19 +21,6 @@ final class PlaythroughTests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
-    }
-
-    /// 라벨에 글자가 든 버튼. 한글은 NSPredicate CONTAINS가 못 미더워 Swift 문자열로 거른다.
-    private func tapButton(containing text: String, file: StaticString = #filePath, line: UInt = #line) {
-        let deadline = Date().addingTimeInterval(8)
-        while Date() < deadline {
-            if let match = app.buttons.allElementsBoundByIndex.first(where: { $0.label.contains(text) }) {
-                match.tap()
-                return
-            }
-            usleep(200_000)
-        }
-        XCTFail("버튼 없음: \(text)", file: file, line: line)
     }
 
     private func element(_ id: String) -> XCUIElement {
@@ -58,41 +45,62 @@ final class PlaythroughTests: XCTestCase {
         app.buttons["key-submit"].tap()
     }
 
-    // MARK: - 시나리오
-
-    func testHomeAndRules() {
-        XCTAssertTrue(app.staticTexts["큐브 세기"].waitForExistence(timeout: 5))
-        shot("01-home")
-        tapButton(containing: "규칙 보기")
-        XCTAssertTrue(app.staticTexts["요령"].waitForExistence(timeout: 5))
-        shot("02-rules")
-        tapButton(containing: "닫기")
-    }
-
-    /// 연습: 오답이면 잠기고, 20초 뒤 정답을 내면 끝난다
-    func testPracticeWrongThenRight() {
+    /// 쉬움 난이도와 오답 잠금 여부를 고르고 혼자 하기를 시작한다 (설정은 실행 사이에 남는다)
+    private func startSolo(lock: Bool) {
         XCTAssertTrue(app.buttons["level-easy"].waitForExistence(timeout: 5))
         app.buttons["level-easy"].tap()
-        app.buttons["practice"].tap()
+        let toggle = app.buttons["lockToggle"]
+        if toggle.isSelected != lock { toggle.tap() }
+        XCTAssertEqual(toggle.isSelected, lock)
+        app.buttons["solo"].tap()
         XCTAssertTrue(element("countdown").waitForExistence(timeout: 3))
+    }
 
+    // MARK: - 시나리오
+
+    func testHomeAndTutorial() {
+        XCTAssertTrue(app.staticTexts["큐브 세기"].waitForExistence(timeout: 5))
+        shot("01-home")
+        app.buttons["tutorial"].tap()
+        let title = element("tutorial-title")
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "가려진 큐브도 셉니다")
+        shot("02-tutorial-hidden")
+        app.buttons["tutorial-next"].tap()
+        shot("03-tutorial-heights")
+        app.buttons["tutorial-next"].tap()
+        XCTAssertEqual(title.label, "직접 세어 보세요")
+
+        // 틀리면 높이를 적어 주고, 맞히면 다음으로 넘어갈 수 있다
+        enter(9)
+        XCTAssertTrue(element("tutorial-message").label.contains("다시 세어"))
+        shot("04-tutorial-missed")
+        enter(13)
+        XCTAssertTrue(element("tutorial-message").label.contains("정답"))
+        shot("05-tutorial-solved")
+
+        app.buttons["tutorial-next"].tap()
+        shot("06-tutorial-modes")
+        app.buttons["tutorial-done"].tap()
+        XCTAssertTrue(app.buttons["solo"].waitForExistence(timeout: 5))
+    }
+
+    /// 혼자 하기(잠금 없음): 틀려도 바로 다시 낼 수 있다
+    func testSoloWithoutLock() {
+        startSolo(lock: false)
         let answer = revealedAnswer()
-        shot("03-practice-puzzle")
+        shot("07-solo-puzzle")
 
         enter(answer + 1)
-        XCTAssertTrue(element("lock").waitForExistence(timeout: 3), "오답인데 잠기지 않음")
-        shot("04-locked")
-        // 잠긴 동안에는 숫자가 들어가지 않는다
-        XCTAssertFalse(app.buttons["key-1"].isEnabled)
+        XCTAssertTrue(element("wrongCount").waitForExistence(timeout: 3), "오답 수가 보이지 않음")
+        XCTAssertFalse(element("lock").exists, "잠금을 껐는데 잠김")
+        XCTAssertTrue(app.buttons["key-1"].isEnabled)
 
-        // 20초가 지나면 다시 입력할 수 있다
-        let entry = element("entry")
-        XCTAssertTrue(entry.waitForExistence(timeout: 25), "잠금이 풀리지 않음")
         enter(answer)
         XCTAssertTrue(element("result").waitForExistence(timeout: 5))
         XCTAssertEqual(element("result").label, "정답!")
         XCTAssertTrue(element("detail").label.contains("오답 1번"))
-        shot("05-practice-result")
+        shot("08-solo-result")
 
         // 한 판 더: 다시 카운트다운부터
         app.buttons["again"].tap()
@@ -100,39 +108,20 @@ final class PlaythroughTests: XCTestCase {
         _ = revealedAnswer()
     }
 
-    /// 순위전: 공개되자마자 맞히면 순위 안에 든다
-    func testRaceAnswerQuickly() {
-        XCTAssertTrue(app.buttons["level-hard"].waitForExistence(timeout: 5))
-        app.buttons["level-hard"].tap()
-        app.buttons["race"].tap()
-
+    /// 혼자 하기(오답 잠금): 틀리면 20초 동안 잠긴다
+    func testSoloWithLock() {
+        startSolo(lock: true)
         let answer = revealedAnswer()
-        shot("06-race-puzzle")
+
+        enter(answer + 1)
+        XCTAssertTrue(element("lock").waitForExistence(timeout: 3), "오답인데 잠기지 않음")
+        shot("09-solo-locked")
+        XCTAssertFalse(app.buttons["key-1"].isEnabled)
+
+        // 20초가 지나면 다시 입력할 수 있다
+        XCTAssertTrue(element("entry").waitForExistence(timeout: 25), "잠금이 풀리지 않음")
         enter(answer)
-
-        let result = element("result")
-        XCTAssertTrue(result.waitForExistence(timeout: 5))
-        XCTAssertTrue(result.label.hasSuffix("위"), "순위가 아님: \(result.label)")
-        shot("07-race-result")
-
-        // 홈으로 돌아가면 기록이 남아 있다
-        tapButton(containing: "홈으로")
-        let record = element("record")
-        XCTAssertTrue(record.waitForExistence(timeout: 5))
-        XCTAssertTrue(record.label.contains("판"), "기록: \(record.label)")
-    }
-
-    /// 순위전: 답을 내지 않으면 15명이 먼저 맞히고 끝난다
-    func testRaceTimesOut() {
-        XCTAssertTrue(app.buttons["level-easy"].waitForExistence(timeout: 5))
-        app.buttons["level-easy"].tap()
-        app.buttons["race"].tap()
-        _ = revealedAnswer()
-
-        let result = element("result")
-        XCTAssertTrue(result.waitForExistence(timeout: 150), "게임이 끝나지 않음")
-        XCTAssertEqual(result.label, "순위 밖")
-        XCTAssertEqual(element("correctCount").label, "15/15")
-        shot("08-race-out")
+        XCTAssertTrue(element("result").waitForExistence(timeout: 5))
+        XCTAssertEqual(element("result").label, "정답!")
     }
 }

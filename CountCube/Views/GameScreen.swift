@@ -3,13 +3,18 @@ import SwiftUI
 struct GameScreen: View {
     @StateObject private var model: GameModel
     @Environment(\.dismiss) private var dismiss
-    @State private var showRules = false
+    @State private var showTutorial = false
     private let clock = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
     /// UI 테스트가 정답을 읽을 수 있게 한다 (-uiTest로 실행했을 때만)
     private let exposesAnswer = ProcessInfo.processInfo.arguments.contains("-uiTest")
 
-    init(mode: GameMode, level: Level) {
-        _model = StateObject(wrappedValue: GameModel(mode: mode, level: level))
+    init(level: Level, locksOnWrong: Bool) {
+        _model = StateObject(wrappedValue: GameModel(mode: .solo, level: level, locksOnWrong: locksOnWrong))
+    }
+
+    /// 함께 하기: 로비가 연결을 쥔 채로 만든 모델을 넘겨준다
+    init(model: GameModel) {
+        _model = StateObject(wrappedValue: model)
     }
 
     var body: some View {
@@ -17,7 +22,7 @@ struct GameScreen: View {
             Theme.paper.ignoresSafeArea()
             VStack(spacing: 10) {
                 topBar
-                if model.isRace {
+                if model.isOnline {
                     scoreboard
                         .padding(.horizontal, 16)
                 }
@@ -35,11 +40,13 @@ struct GameScreen: View {
             .padding(.bottom, 8)
         }
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $showRules) { RulesView() }
+        .sheet(isPresented: $showTutorial) { TutorialView() }
         .onReceive(clock) { _ in model.tick() }
     }
 
     // MARK: - 머리글
+
+    private var title: LocalizedStringKey { model.isOnline ? "함께 하기" : "혼자 하기" }
 
     private var topBar: some View {
         HStack {
@@ -55,72 +62,77 @@ struct GameScreen: View {
             VStack(spacing: 0) {
                 Text(title)
                     .font(.system(.headline, design: .serif))
-                Text(model.level.label)
-                    .font(.caption2)
-                    .foregroundStyle(Theme.inkSoft)
+                HStack(spacing: 4) {
+                    Text(model.level.label)
+                    if model.locksOnWrong {
+                        Text(verbatim: "·")
+                        Text("오답 잠금")
+                    }
+                }
+                .font(.caption2)
+                .foregroundStyle(Theme.inkSoft)
             }
             Spacer()
             Button {
-                showRules = true
+                showTutorial = true
             } label: {
                 Image(systemName: "questionmark.circle")
                     .font(.system(.body, weight: .semibold))
                     .frame(width: 44, height: 36)
             }
-            .accessibilityLabel(Text("규칙"))
+            .accessibilityLabel(Text("튜토리얼"))
         }
         .foregroundStyle(Theme.ink)
         .padding(.horizontal, 4)
     }
 
-    private var title: LocalizedStringKey { model.isRace ? "순위전" : "연습" }
-
-    // MARK: - 정답자 현황
+    // MARK: - 함께 하기 현황
 
     private var scoreboard: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                Text("정답자")
-                    .font(.system(.caption, weight: .bold))
-                HStack(spacing: 3) {
-                    ForEach(0..<Race.winners, id: \.self) { i in
-                        RoundedRectangle(cornerRadius: 1.5)
-                            .fill(i < model.correctCount ? Theme.ink : Theme.hairline)
-                            .frame(height: 10)
-                    }
-                }
-                .accessibilityHidden(true)
-                Text(verbatim: "\(model.correctCount)/\(Race.winners)")
-                    .font(.system(.caption, design: .rounded).monospacedDigit().weight(.bold))
-                    .accessibilityIdentifier("correctCount")
-            }
-            Text(dealerLine)
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text("나 \(model.myWins) : \(model.rivalWins) 상대")
+                .font(.system(.subheadline, design: .rounded).monospacedDigit().weight(.bold))
+                .foregroundStyle(Theme.ink)
+                .accessibilityIdentifier("score")
+            Spacer()
+            Text(rivalLine)
                 .font(.caption)
-                .foregroundStyle(Theme.inkSoft)
+                .foregroundStyle(model.rivalLeft ? Theme.accent : Theme.inkSoft)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                .accessibilityIdentifier("dealer")
+                .accessibilityIdentifier("rival")
         }
-        .foregroundStyle(Theme.ink)
     }
 
-    private var dealerLine: LocalizedStringKey {
-        if case .countdown = model.phase { return "딜러: 20명이 단말기를 들고 기다립니다" }
-        if model.phase == .finished {
-            if let rank = model.playerRank { return "딜러: 정답입니다. \(rank)위로 확정되었습니다" }
-            return "딜러: 15명이 정답을 맞혀 게임을 종료합니다"
+    private var rivalLine: LocalizedStringKey {
+        if model.rivalLeft { return "상대가 나갔습니다" }
+        switch model.phase {
+        case .waiting: return "방장이 문제를 내는 중…"
+        case .countdown: return "두 사람에게 같은 문제가 공개됩니다"
+        case .playing:
+            if model.rivalWrong > 0 { return "상대 오답 \(model.rivalWrong)번" }
+            return "상대도 세는 중…"
+        case .finished:
+            if model.rivalWantsRematch && !model.iWantRematch { return "상대가 한 판 더를 원합니다" }
+            if model.iWantRematch { return "상대의 답을 기다리는 중…" }
+            return "먼저 맞힌 사람이 이깁니다"
         }
-        if let news = model.news {
-            return "딜러: 플레이어 \(news.number) 정답 · \(news.rank)위"
-        }
-        return "딜러: 문제가 공개되었습니다. 아직 정답자가 없습니다"
     }
 
     // MARK: - 문제
 
     @ViewBuilder
     private var stage: some View {
-        if case .countdown(let seconds) = model.phase {
+        switch model.phase {
+        case .waiting:
+            VStack(spacing: 12) {
+                ProgressView().tint(Theme.inkSoft)
+                Text("방장이 문제를 내는 중…")
+                    .font(.system(.body, design: .serif))
+                    .italic()
+                    .foregroundStyle(Theme.inkSoft)
+            }
+        case .countdown(let seconds):
             VStack(spacing: 12) {
                 Text(verbatim: "\(seconds)")
                     .font(.system(size: 96, weight: .black, design: .serif))
@@ -132,7 +144,7 @@ struct GameScreen: View {
                     .italic()
                     .foregroundStyle(Theme.inkSoft)
             }
-        } else {
+        case .playing, .finished:
             CubeStackView(puzzle: model.puzzle, showHeights: model.phase == .finished)
                 .accessibilityElement()
                 .accessibilityLabel(Text("큐브 더미"))
@@ -169,72 +181,53 @@ struct GameScreen: View {
                     }
                 }
                 Spacer()
-                Color.clear.frame(width: 80, height: 1)
+                Group {
+                    if model.wrongCount > 0, model.lockRemaining == nil {
+                        Text("오답 \(model.wrongCount)번")
+                            .font(.system(.footnote, weight: .bold))
+                            .foregroundStyle(Theme.accent)
+                            .accessibilityIdentifier("wrongCount")
+                    } else {
+                        Color.clear.frame(height: 1)
+                    }
+                }
+                .frame(width: 80, alignment: .trailing)
             }
             .frame(height: 50)
 
-            keypad
-                .disabled(!model.canType)
-                .opacity(model.canType ? 1 : 0.35)
+            Keypad(
+                canSubmit: !model.entry.isEmpty,
+                onDigit: { model.type($0) },
+                onDelete: { model.deleteLast() },
+                onSubmit: { model.submit() }
+            )
+            .disabled(!model.canType)
+            .opacity(model.canType ? 1 : 0.35)
         }
-    }
-
-    private var keypad: some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 3)
-        return LazyVGrid(columns: columns, spacing: 8) {
-            ForEach(1...9, id: \.self) { digit in
-                digitKey(digit)
-            }
-            Button {
-                model.deleteLast()
-            } label: {
-                Image(systemName: "delete.left")
-                    .frame(maxWidth: .infinity, minHeight: 28)
-            }
-            .buttonStyle(KeyStyle())
-            .accessibilityLabel(Text("지우기"))
-            .accessibilityIdentifier("key-delete")
-
-            digitKey(0)
-
-            Button {
-                model.submit()
-            } label: {
-                Text("제출")
-                    .frame(maxWidth: .infinity, minHeight: 28)
-            }
-            .buttonStyle(KeyStyle(filled: true))
-            .disabled(model.entry.isEmpty)
-            .accessibilityIdentifier("key-submit")
-        }
-    }
-
-    private func digitKey(_ digit: Int) -> some View {
-        Button {
-            model.type(digit)
-        } label: {
-            Text(verbatim: "\(digit)")
-                .frame(maxWidth: .infinity, minHeight: 28)
-        }
-        .buttonStyle(KeyStyle())
-        .accessibilityIdentifier("key-\(digit)")
     }
 
     // MARK: - 결과
 
     private var headline: LocalizedStringKey {
-        if !model.isRace { return "정답!" }
-        if let rank = model.playerRank { return "\(rank)위" }
-        return "순위 밖"
+        switch model.outcome {
+        case .win: "승리!"
+        case .lose: "패배"
+        case nil: "정답!"
+        }
     }
 
     private var detail: LocalizedStringKey {
         let answer = model.puzzle.count
-        guard let time = model.playerTime else {
-            return "15명이 먼저 맞혔습니다 · 정답은 \(answer)개"
+        let mine = model.playerTime?.secondsText ?? ""
+        let theirs = model.rivalTime?.secondsText ?? ""
+        switch (model.playerTime, model.rivalTime) {
+        case (nil, _):
+            return "상대가 \(theirs)초에 먼저 맞혔습니다 · 정답은 \(answer)개"
+        case (.some, .some):
+            return "나 \(mine)초 · 상대 \(theirs)초 · 정답은 \(answer)개"
+        case (.some, nil):
+            return "\(mine)초 · 오답 \(model.wrongCount)번 · 정답은 \(answer)개"
         }
-        let seconds = time.secondsText
-        return "\(seconds)초 · 오답 \(model.wrongCount)번 · 정답은 \(answer)개"
     }
 
     private var result: some View {
@@ -242,7 +235,7 @@ struct GameScreen: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(headline)
                     .font(.system(size: 40, weight: .black, design: .serif))
-                    .foregroundStyle(model.playerTime == nil ? Theme.ink : Theme.accent)
+                    .foregroundStyle(model.outcome == .lose ? Theme.ink : Theme.accent)
                     .accessibilityIdentifier("result")
                 if model.isNewBest {
                     Text("새 기록")
@@ -260,74 +253,14 @@ struct GameScreen: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier("detail")
 
-            if model.isRace {
-                standings
-            }
-
             HStack(spacing: 10) {
                 Button("홈으로") { dismiss() }
                     .buttonStyle(InkButtonStyle())
-                Button("한 판 더") { model.restart() }
+                Button("한 판 더") { model.requestRematch() }
                     .buttonStyle(InkButtonStyle(filled: true))
+                    .disabled(!model.canRematch)
                     .accessibilityIdentifier("again")
             }
         }
-    }
-
-    private var standings: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(spacing: 0) {
-                    ForEach(model.standings, id: \.rank) { row in
-                        HStack {
-                            Text("\(row.rank)위")
-                                .font(.system(.footnote, design: .rounded).monospacedDigit().weight(.bold))
-                                .frame(width: 44, alignment: .leading)
-                            if let racer = row.racer {
-                                Text("플레이어 \(racer.number)")
-                                    .font(.footnote)
-                            } else {
-                                Text("나")
-                                    .font(.system(.footnote, weight: .heavy))
-                            }
-                            Spacer()
-                            Text(verbatim: row.time.secondsText)
-                                .font(.system(.footnote, design: .rounded).monospacedDigit())
-                        }
-                        .foregroundStyle(row.isPlayer ? Theme.accent : Theme.ink)
-                        .padding(.vertical, 5)
-                        .padding(.horizontal, 10)
-                        .background(row.isPlayer ? Theme.accent.opacity(0.1) : .clear)
-                        .id(row.rank)
-                    }
-                }
-            }
-            .frame(height: 132)
-            .background(RoundedRectangle(cornerRadius: 3).fill(Theme.card))
-            .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Theme.hairline, lineWidth: 1))
-            .onAppear {
-                if let rank = model.playerRank { proxy.scrollTo(rank, anchor: .center) }
-            }
-        }
-    }
-}
-
-/// 숫자판의 키
-private struct KeyStyle: ButtonStyle {
-    var filled = false
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(.title3, design: .rounded).weight(.bold))
-            .padding(.vertical, 8)
-            .foregroundStyle(filled ? Theme.paper : Theme.ink)
-            .background(
-                RoundedRectangle(cornerRadius: 3)
-                    .fill(filled ? Theme.ink : Theme.card)
-                    .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Theme.ink, lineWidth: filled ? 0 : 1))
-            )
-            .opacity(!isEnabled && filled ? 0.3 : (configuration.isPressed ? 0.55 : 1))
-            .contentShape(Rectangle())
     }
 }
