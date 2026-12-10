@@ -9,8 +9,8 @@ struct GameScreen: View {
     /// UI 테스트가 정답을 읽을 수 있게 한다 (-uiTest로 실행했을 때만)
     private let exposesAnswer = ProcessInfo.processInfo.arguments.contains("-uiTest")
 
-    init(level: Level, locksOnWrong: Bool) {
-        _model = StateObject(wrappedValue: GameModel(mode: .solo, level: level, locksOnWrong: locksOnWrong))
+    init(level: Level) {
+        _model = StateObject(wrappedValue: GameModel(mode: .solo, level: level))
     }
 
     /// 함께 하기: 로비가 연결을 쥔 채로 만든 모델을 넘겨준다
@@ -70,15 +70,9 @@ struct GameScreen: View {
             VStack(spacing: 0) {
                 Text(title)
                     .font(.system(.headline, design: .serif))
-                HStack(spacing: 4) {
-                    Text(model.level.label)
-                    if model.locksOnWrong {
-                        Text(verbatim: "·")
-                        Text("오답 잠금")
-                    }
-                }
-                .font(.caption2)
-                .foregroundStyle(Theme.inkSoft)
+                Text(model.level.label)
+                    .font(.caption2)
+                    .foregroundStyle(Theme.inkSoft)
             }
             Spacer()
             Button {
@@ -204,25 +198,18 @@ struct GameScreen: View {
                     .frame(width: 80, alignment: .leading)
                     .accessibilityIdentifier("timer")
                 Spacer()
-                if let remaining = model.lockRemaining {
-                    Text("오답! \(remaining)초 뒤에 다시 입력")
-                        .font(.system(.headline, weight: .bold))
-                        .foregroundStyle(Theme.accent)
-                        .accessibilityIdentifier("lock")
-                } else {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(verbatim: model.entry.isEmpty ? "?" : model.entry)
-                            .font(.system(size: 40, weight: .black, design: .rounded).monospacedDigit())
-                            .foregroundStyle(model.entry.isEmpty ? Theme.hairline : Theme.ink)
-                            .accessibilityIdentifier("entry")
-                        Text("개")
-                            .font(.system(.title3, design: .serif))
-                            .foregroundStyle(Theme.inkSoft)
-                    }
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(verbatim: model.entry.isEmpty ? "?" : model.entry)
+                        .font(.system(size: 40, weight: .black, design: .rounded).monospacedDigit())
+                        .foregroundStyle(model.entry.isEmpty ? Theme.hairline : Theme.ink)
+                        .accessibilityIdentifier("entry")
+                    Text("개")
+                        .font(.system(.title3, design: .serif))
+                        .foregroundStyle(Theme.inkSoft)
                 }
                 Spacer()
                 Group {
-                    if model.wrongCount > 0, model.lockRemaining == nil {
+                    if model.wrongCount > 0 {
                         Text("오답 \(model.wrongCount)번")
                             .font(.system(.footnote, weight: .bold))
                             .foregroundStyle(Theme.accent)

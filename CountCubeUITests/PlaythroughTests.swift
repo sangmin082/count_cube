@@ -45,13 +45,11 @@ final class PlaythroughTests: XCTestCase {
         app.buttons["key-submit"].tap()
     }
 
-    /// 쉬움 난이도와 오답 잠금 여부를 고르고 혼자 하기를 시작한다 (설정은 실행 사이에 남는다)
-    private func startSolo(lock: Bool) {
+    /// 쉬움 난이도로 혼자 하기를 시작한다
+    private func startSolo() {
         XCTAssertTrue(app.buttons["level-easy"].waitForExistence(timeout: 5))
         app.buttons["level-easy"].tap()
-        let toggle = app.buttons["lockToggle"]
-        if toggle.isSelected != lock { toggle.tap() }
-        XCTAssertEqual(toggle.isSelected, lock)
+        XCTAssertTrue(app.buttons["level-easy"].isSelected)
         app.buttons["solo"].tap()
         XCTAssertTrue(element("countdown").waitForExistence(timeout: 3))
     }
@@ -87,9 +85,9 @@ final class PlaythroughTests: XCTestCase {
         XCTAssertTrue(app.buttons["solo"].waitForExistence(timeout: 5))
     }
 
-    /// 혼자 하기(잠금 없음): 틀려도 바로 다시 낼 수 있다
-    func testSoloWithoutLock() {
-        startSolo(lock: false)
+    /// 혼자 하기: 힌트를 쓰고, 틀려도 바로 다시 낼 수 있다
+    func testSolo() {
+        startSolo()
         let answer = revealedAnswer()
         shot("07-solo-puzzle")
 
@@ -101,7 +99,6 @@ final class PlaythroughTests: XCTestCase {
 
         enter(answer + 1)
         XCTAssertTrue(element("wrongCount").waitForExistence(timeout: 3), "오답 수가 보이지 않음")
-        XCTAssertFalse(element("lock").exists, "잠금을 껐는데 잠김")
         XCTAssertTrue(app.buttons["key-1"].isEnabled)
 
         enter(answer)
@@ -115,22 +112,5 @@ final class PlaythroughTests: XCTestCase {
         app.buttons["again"].tap()
         XCTAssertTrue(element("countdown").waitForExistence(timeout: 3))
         _ = revealedAnswer()
-    }
-
-    /// 혼자 하기(오답 잠금): 틀리면 20초 동안 잠긴다
-    func testSoloWithLock() {
-        startSolo(lock: true)
-        let answer = revealedAnswer()
-
-        enter(answer + 1)
-        XCTAssertTrue(element("lock").waitForExistence(timeout: 3), "오답인데 잠기지 않음")
-        shot("09-solo-locked")
-        XCTAssertFalse(app.buttons["key-1"].isEnabled)
-
-        // 20초가 지나면 다시 입력할 수 있다
-        XCTAssertTrue(element("entry").waitForExistence(timeout: 25), "잠금이 풀리지 않음")
-        enter(answer)
-        XCTAssertTrue(element("result").waitForExistence(timeout: 5))
-        XCTAssertEqual(element("result").label, "정답!")
     }
 }

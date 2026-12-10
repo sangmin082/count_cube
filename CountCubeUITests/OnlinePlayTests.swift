@@ -61,8 +61,9 @@ final class OnlinePlayTests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR", "-uiTest"]
         app.launch()
 
-        XCTAssertTrue(app.buttons["level-easy"].waitForExistence(timeout: 5))
-        app.buttons["level-easy"].tap()
+        // 함께 하기의 난이도는 혼자 하기와 따로 고른다
+        XCTAssertTrue(app.buttons["online-level-easy"].waitForExistence(timeout: 5))
+        app.buttons["online-level-easy"].tap()
         app.buttons["online"].tap()
         XCTAssertTrue(app.buttons["createRoom"].waitForExistence(timeout: 5))
         shot("10-online-lobby")

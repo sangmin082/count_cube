@@ -7,7 +7,7 @@ enum GameMode: Equatable {
     case online(isHost: Bool)
 }
 
-/// 한 판의 진행: (문제 기다리기 →) 카운트다운 → 문제 공개 → 답 입력 → 결과
+/// 한 판의 진행: (문제 기다리기 →) 카운트다운 → 문제 공개 → 답 입력(틀려도 바로 다시 낼 수 있다) → 결과
 @MainActor
 final class GameModel: ObservableObject {
     enum Phase: Equatable {
@@ -24,15 +24,11 @@ final class GameModel: ObservableObject {
     let mode: GameMode
 
     @Published private(set) var level: Level
-    /// 오답을 내면 20초 동안 답을 낼 수 없다
-    @Published private(set) var locksOnWrong: Bool
     @Published private(set) var phase: Phase = .waiting
     @Published private(set) var puzzle = Puzzle(rows: [[1]])
     /// 문제 공개 뒤 흐른 시간(초)
     @Published private(set) var elapsed = 0.0
     @Published private(set) var entry = ""
-    /// 이 시각(elapsed 기준)까지 답을 낼 수 없다
-    @Published private(set) var lockedUntil: Double?
     @Published private(set) var wrongCount = 0
     /// 내가 맞힌 시각. 못 맞히고 끝났으면 nil
     @Published private(set) var playerTime: Double?
@@ -57,10 +53,9 @@ final class GameModel: ObservableObject {
     /// 시계를 멈춘 때 (힌트 광고를 보는 동안)
     private var pausedAt: Date?
 
-    init(mode: GameMode, level: Level, locksOnWrong: Bool, client: RoomClient? = nil) {
+    init(mode: GameMode, level: Level, client: RoomClient? = nil) {
         self.mode = mode
         self.level = level
-        self.locksOnWrong = locksOnWrong
         self.client = client
         if mode != .online(isHost: false) {
             startRound()
@@ -74,13 +69,7 @@ final class GameModel: ObservableObject {
     var isOnline: Bool { mode != .solo }
     private var isHost: Bool { mode == .online(isHost: true) }
 
-    /// 잠금이 풀릴 때까지 남은 초(올림). 잠기지 않았으면 nil
-    var lockRemaining: Int? {
-        guard phase == .playing, let lockedUntil, lockedUntil > elapsed else { return nil }
-        return Int((lockedUntil - elapsed).rounded(.up))
-    }
-
-    var canType: Bool { phase == .playing && lockRemaining == nil && pausedAt == nil }
+    var canType: Bool { phase == .playing && pausedAt == nil }
 
     /// 힌트를 볼 수 있는가
     var canUseHint: Bool { !isOnline && phase == .playing && !hintUsed && pausedAt == nil }
@@ -96,7 +85,7 @@ final class GameModel: ObservableObject {
     /// 새 문제를 내고 카운트다운을 시작한다 (혼자 하기, 또는 방장)
     private func startRound() {
         let puzzle = Puzzle.generate(level: level)
-        client?.sendStart(puzzle: puzzle, level: level, lock: locksOnWrong)
+        client?.sendStart(puzzle: puzzle, level: level)
         begin(puzzle)
     }
 
@@ -106,7 +95,6 @@ final class GameModel: ObservableObject {
         phase = .countdown(Int(Rules.countdown))
         elapsed = 0
         entry = ""
-        lockedUntil = nil
         wrongCount = 0
         playerTime = nil
         isNewBest = false
@@ -135,7 +123,6 @@ final class GameModel: ObservableObject {
             Haptics.place()
         }
         elapsed = t
-        if let lockedUntil, lockedUntil <= t { self.lockedUntil = nil }
     }
 
     // MARK: - 힌트
@@ -182,7 +169,6 @@ final class GameModel: ObservableObject {
         } else {
             wrongCount += 1
             entry = ""
-            if locksOnWrong { lockedUntil = elapsed + Rules.lockout }
             client?.sendWrong(count: wrongCount)
             Haptics.failure()
         }
@@ -191,7 +177,6 @@ final class GameModel: ObservableObject {
     /// 나나 상대가 정답을 맞혀 판이 끝났다. 거의 동시에 맞혔을 때는 상대의 시간이 뒤늦게 와서 다시 불린다.
     private func finish() {
         phase = .finished
-        lockedUntil = nil
         if isOnline {
             outcome = Duel.outcome(mine: playerTime, theirs: rivalTime, iAmHost: isHost)
             myWins = scoreBefore.mine + (outcome == .win ? 1 : 0)
@@ -224,10 +209,9 @@ final class GameModel: ObservableObject {
 
     private func receive(_ event: RoomClient.RemoteEvent) {
         switch event {
-        case .start(let puzzle, let level, let lock):
+        case .start(let puzzle, let level):
             guard !isHost, phase == .waiting || phase == .finished else { return }
             self.level = level
-            locksOnWrong = lock
             begin(puzzle)
         case .done(let time):
             guard phase == .playing || (phase == .finished && rivalTime == nil) else { return }

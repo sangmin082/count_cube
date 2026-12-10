@@ -30,7 +30,7 @@ final class RoomClient: ObservableObject {
     /// 상대가 보낸 메시지
     enum RemoteEvent: Equatable {
         /// 방장이 낸 문제와 규칙
-        case start(puzzle: Puzzle, level: Level, lock: Bool)
+        case start(puzzle: Puzzle, level: Level)
         /// 상대가 정답을 맞혔다: 걸린 시간(초)
         case done(Double)
         /// 상대가 오답을 냈다: 지금까지의 오답 수
@@ -65,7 +65,8 @@ final class RoomClient: ObservableObject {
         var level: String
         var size: Int
         var heights: [Int]
-        var lock: Bool
+        /// 예전 버전이 꼭 받아야 하는 값(오답 잠금). 지금은 쓰지 않고 늘 false를 보낸다
+        var lock: Bool? = false
     }
 
     /// 서버가 해석하지 않고 상대에게 그대로 전달하는 내용
@@ -107,8 +108,8 @@ final class RoomClient: ObservableObject {
         }
     }
 
-    func sendStart(puzzle: Puzzle, level: Level, lock: Bool) {
-        sendMove(Payload(start: Start(level: level.rawValue, size: puzzle.size, heights: puzzle.heights, lock: lock)))
+    func sendStart(puzzle: Puzzle, level: Level) {
+        sendMove(Payload(start: Start(level: level.rawValue, size: puzzle.size, heights: puzzle.heights)))
     }
     func sendDone(time: Double) { sendMove(Payload(done: time)) }
     func sendWrong(count: Int) { sendMove(Payload(wrong: count)) }
@@ -208,7 +209,7 @@ final class RoomClient: ObservableObject {
             guard let level = Level(rawValue: start.level),
                   let puzzle = Puzzle(receivedSize: start.size, heights: start.heights)
             else { return nil }
-            return .start(puzzle: puzzle, level: level, lock: start.lock)
+            return .start(puzzle: puzzle, level: level)
         }
         if let done = move.done, done.isFinite, done >= 0 { return .done(done) }
         if let wrong = move.wrong, wrong > 0 { return .wrong(wrong) }

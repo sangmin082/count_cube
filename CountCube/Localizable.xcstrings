@@ -353,22 +353,6 @@
         }
       }
     },
-    "먼저 맞힌 사람이 이깁니다 · 함께 하기는 방장의 난이도와 오답 잠금을 따릅니다": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "First correct answer wins · online games use the host's difficulty and lockout"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "먼저 맞힌 사람이 이깁니다 · 함께 하기는 방장의 난이도와 오답 잠금을 따릅니다"
-          }
-        }
-      }
-    },
     "모두 몇 개일까요? 아래 숫자판으로 답을 넣어 보세요.": {
       "localizations": {
         "en": {
@@ -417,18 +401,18 @@
         }
       }
     },
-    "방을 만들어 방코드를 친구에게 보내세요. 두 사람에게 같은 문제가 동시에 공개되고, 먼저 맞힌 사람이 이깁니다.": {
+    "방을 만들어 방코드를 친구에게 보내세요. 두 사람에게 같은 문제가 동시에 공개되고, 먼저 맞힌 사람이 이깁니다. 난이도는 방을 만든 사람이 고릅니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create a room and send the code to a friend. You both get the same puzzle at the same moment, and the first correct answer wins."
+            "value": "Create a room and send the code to a friend. You both get the same puzzle at the same moment, and the first correct answer wins. Whoever creates the room picks the difficulty."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "방을 만들어 방코드를 친구에게 보내세요. 두 사람에게 같은 문제가 동시에 공개되고, 먼저 맞힌 사람이 이깁니다."
+            "value": "방을 만들어 방코드를 친구에게 보내세요. 두 사람에게 같은 문제가 동시에 공개되고, 먼저 맞힌 사람이 이깁니다. 난이도는 방을 만든 사람이 고릅니다."
           }
         }
       }
@@ -865,70 +849,6 @@
         }
       }
     },
-    "오답 잠금": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lockout"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "오답 잠금"
-          }
-        }
-      }
-    },
-    "오답 잠금 20초": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "20s lockout"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "오답 잠금 20초"
-          }
-        }
-      }
-    },
-    "오답 잠금 없음": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No lockout"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "오답 잠금 없음"
-          }
-        }
-      }
-    },
-    "오답! %lld초 뒤에 다시 입력": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wrong! Try again in %llds"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "오답! %lld초 뒤에 다시 입력"
-          }
-        }
-      }
-    },
     "이전": {
       "localizations": {
         "en": {
@@ -1153,18 +1073,18 @@
         }
       }
     },
-    "카운트다운이 끝나면 문제가 공개되고 시계가 돕니다. 난이도마다 최고 기록이 남습니다.": {
+    "카운트다운이 끝나면 문제가 공개되고 시계가 돕니다. 틀려도 바로 다시 답을 낼 수 있고, 난이도마다 최고 기록이 남습니다.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When the countdown ends the puzzle is revealed and the clock runs. Your best time is kept for each difficulty."
+            "value": "When the countdown ends the puzzle is revealed and the clock runs. A wrong answer doesn't stop you from trying again, and your best time is kept for each difficulty."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "카운트다운이 끝나면 문제가 공개되고 시계가 돕니다. 난이도마다 최고 기록이 남습니다."
+            "value": "카운트다운이 끝나면 문제가 공개되고 시계가 돕니다. 틀려도 바로 다시 답을 낼 수 있고, 난이도마다 최고 기록이 남습니다."
           }
         }
       }
@@ -1181,22 +1101,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "칸마다 높이를 읽으세요"
-          }
-        }
-      }
-    },
-    "켜 두면 틀릴 때마다 20초 동안 답을 낼 수 없습니다. 함께 하기에서는 방장의 설정을 따릅니다.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "When on, each wrong answer locks you out for 20 seconds. Online games use the host's setting."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "켜 두면 틀릴 때마다 20초 동안 답을 낼 수 없습니다. 함께 하기에서는 방장의 설정을 따릅니다."
           }
         }
       }
@@ -1293,6 +1197,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "튜토리얼"
+          }
+        }
+      }
+    },
+    "틀려도 바로 다시 낼 수 있습니다 · 함께 하기는 방을 만든 사람의 난이도를 따릅니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrong answers don't lock you out · online games use the room creator's difficulty"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "틀려도 바로 다시 낼 수 있습니다 · 함께 하기는 방을 만든 사람의 난이도를 따릅니다"
           }
         }
       }

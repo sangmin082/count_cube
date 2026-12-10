@@ -2,8 +2,6 @@ import Foundation
 
 /// 게임의 고정 규칙
 public enum Rules {
-    /// 오답 잠금을 켰을 때 답을 낼 수 없는 시간(초)
-    public static let lockout: Double = 20
     /// 문제 공개 전 카운트다운(초)
     public static let countdown: Double = 3
 }

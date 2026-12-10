@@ -2,7 +2,7 @@ import SwiftUI
 
 struct HomeView: View {
     @AppStorage("level") private var level: Level = .normal
-    @AppStorage("locksOnWrong") private var locksOnWrong = false
+    @AppStorage("onlineLevel") private var onlineLevel: Level = .normal
     @AppStorage("tutorialSeen") private var tutorialSeen = false
     @State private var showTutorial = false
     @ObservedObject private var store = Store.shared
@@ -27,7 +27,7 @@ struct HomeView: View {
 
                     Spacer()
 
-                    Text("먼저 맞힌 사람이 이깁니다 · 함께 하기는 방장의 난이도와 오답 잠금을 따릅니다")
+                    Text("틀려도 바로 다시 낼 수 있습니다 · 함께 하기는 방을 만든 사람의 난이도를 따릅니다")
                         .font(.caption)
                         .foregroundStyle(Theme.inkSoft)
                         .padding(.bottom, store.adsRemoved ? 20 : 10)
@@ -91,30 +91,35 @@ struct HomeView: View {
             }
             .accessibilityIdentifier("tutorial")
             NavigationLink {
-                GameScreen(level: level, locksOnWrong: locksOnWrong)
+                GameScreen(level: level)
             } label: {
                 rowLabel(title: "혼자 하기", detail: soloDetail)
             }
             .accessibilityIdentifier("solo")
+            levelPicker($level, idPrefix: "level")
+
             NavigationLink {
-                OnlineScreen(level: level, locksOnWrong: locksOnWrong)
+                OnlineScreen(level: onlineLevel)
             } label: {
                 rowLabel(title: "함께 하기", detail: "방코드로 친구와 대결")
             }
             .accessibilityIdentifier("online")
+            levelPicker($onlineLevel, idPrefix: "online-level")
             Rectangle().fill(Theme.hairline).frame(height: 1)
-
-            HStack(spacing: 20) {
-                ForEach(Level.allCases, id: \.self) { item in
-                    option(item.label, isSelected: level == item) { level = item }
-                        .accessibilityIdentifier("level-\(item.rawValue)")
-                }
-                Spacer()
-                option("오답 잠금 20초", isSelected: locksOnWrong) { locksOnWrong.toggle() }
-                    .accessibilityIdentifier("lockToggle")
-            }
-            .padding(.top, 14)
         }
+    }
+
+    /// 메뉴 한 줄 바로 아래의 난이도 고르기
+    private func levelPicker(_ selection: Binding<Level>, idPrefix: String) -> some View {
+        HStack(spacing: 20) {
+            ForEach(Level.allCases, id: \.self) { item in
+                option(item.label, isSelected: selection.wrappedValue == item) { selection.wrappedValue = item }
+                    .accessibilityIdentifier("\(idPrefix)-\(item.rawValue)")
+            }
+            Spacer()
+        }
+        .padding(.top, 2)
+        .padding(.bottom, 18)
     }
 
     private func option(_ label: LocalizedStringKey, isSelected: Bool, action: @escaping () -> Void) -> some View {

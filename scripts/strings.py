@@ -13,17 +13,26 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 APP = ROOT / "CountCube"
 
 STRINGS = {
-    "힌트": "Hint",
-    "광고": "AD",
-    "%@초 · 힌트 사용 · 오답 %lld번 · 정답은 %lld개": "%@s · hint used · %lld wrong · the answer was %lld",
+    "힌트":
+        "Hint",
+    "광고":
+        "AD",
+    "%@초 · 힌트 사용 · 오답 %lld번 · 정답은 %lld개":
+        "%@s · hint used · %lld wrong · the answer was %lld",
     "혼자 하기에서 막히면 힌트를 눌러 보세요. 광고를 하나 보면 뒤쪽 절반 칸의 높이를 적어 줍니다. 힌트를 쓴 판은 최고 기록에 들어가지 않습니다.":
         "Stuck in a solo game? Tap Hint. Watch one ad and the back half of the columns show their heights. Games where you use a hint don't count toward your best time.",
-    "광고 제거": "Remove Ads",
-    "광고 제거 %@": "Remove Ads %@",
-    "구매 복원": "Restore Purchase",
-    "결제를 마치지 못했습니다": "The purchase didn't go through",
-    "확인": "OK",
-    "잠시 후 다시 시도해 주세요.": "Please try again shortly.",
+    "광고 제거":
+        "Remove Ads",
+    "광고 제거 %@":
+        "Remove Ads %@",
+    "구매 복원":
+        "Restore Purchase",
+    "결제를 마치지 못했습니다":
+        "The purchase didn't go through",
+    "확인":
+        "OK",
+    "잠시 후 다시 시도해 주세요.":
+        "Please try again shortly.",
     "큐브 세기":
         "Cube Count",
     "보이지 않는 큐브까지, 누구보다 먼저":
@@ -44,8 +53,6 @@ STRINGS = {
         "The puzzle is about to be revealed",
     "큐브 더미":
         "Cube pile",
-    "오답! %lld초 뒤에 다시 입력":
-        "Wrong! Try again in %llds",
     "개":
         "cubes",
     "지우기":
@@ -86,16 +93,12 @@ STRINGS = {
         "Both players get the same puzzle",
     "먼저 맞힌 사람이 이깁니다":
         "First correct answer wins",
-    "먼저 맞힌 사람이 이깁니다 · 함께 하기는 방장의 난이도와 오답 잠금을 따릅니다":
-        "First correct answer wins · online games use the host's difficulty and lockout",
     "모두 몇 개일까요? 아래 숫자판으로 답을 넣어 보세요.":
         "How many cubes in all? Enter your answer on the keypad.",
     "모였습니다":
         "Matched",
     "방 만들기":
         "Create a room",
-    "방을 만들어 방코드를 친구에게 보내세요. 두 사람에게 같은 문제가 동시에 공개되고, 먼저 맞힌 사람이 이깁니다.":
-        "Create a room and send the code to a friend. You both get the same puzzle at the same moment, and the first correct answer wins.",
     "방을 만들어 코드를 공유하거나, 받은 코드로 입장하세요. 두 사람에게 같은 문제가 동시에 공개되고, 먼저 맞힌 사람이 이깁니다.":
         "Create a room and share the code, or join with a code you received. You both get the same puzzle at the same moment, and the first correct answer wins.",
     "방이 가득 찼습니다.":
@@ -140,12 +143,6 @@ STRINGS = {
         "Connecting…",
     "오답 %lld번":
         "%lld wrong",
-    "오답 잠금":
-        "Lockout",
-    "오답 잠금 20초":
-        "20s lockout",
-    "오답 잠금 없음":
-        "No lockout",
     "이전":
         "Back",
     "이제 시작입니다":
@@ -164,12 +161,8 @@ STRINGS = {
         "Send this code to a friend. The game starts as soon as they join.",
     "친구와 한 판":
         "Play a friend",
-    "카운트다운이 끝나면 문제가 공개되고 시계가 돕니다. 난이도마다 최고 기록이 남습니다.":
-        "When the countdown ends the puzzle is revealed and the clock runs. Your best time is kept for each difficulty.",
     "칸마다 높이를 읽으세요":
         "Read each column's height",
-    "켜 두면 틀릴 때마다 20초 동안 답을 낼 수 없습니다. 함께 하기에서는 방장의 설정을 따릅니다.":
-        "When on, each wrong answer locks you out for 20 seconds. Online games use the host's setting.",
     "코드 공유하기":
         "Share code",
     "큐브 세기에서 한 판 하자! 방코드: %@":
@@ -186,6 +179,12 @@ STRINGS = {
         "Play Online",
     "혼자 하기":
         "Solo",
+    "방을 만들어 방코드를 친구에게 보내세요. 두 사람에게 같은 문제가 동시에 공개되고, 먼저 맞힌 사람이 이깁니다. 난이도는 방을 만든 사람이 고릅니다.":
+        "Create a room and send the code to a friend. You both get the same puzzle at the same moment, and the first correct answer wins. Whoever creates the room picks the difficulty.",
+    "카운트다운이 끝나면 문제가 공개되고 시계가 돕니다. 틀려도 바로 다시 답을 낼 수 있고, 난이도마다 최고 기록이 남습니다.":
+        "When the countdown ends the puzzle is revealed and the clock runs. A wrong answer doesn't stop you from trying again, and your best time is kept for each difficulty.",
+    "틀려도 바로 다시 낼 수 있습니다 · 함께 하기는 방을 만든 사람의 난이도를 따릅니다":
+        "Wrong answers don't lock you out · online games use the room creator's difficulty",
 }
 
 

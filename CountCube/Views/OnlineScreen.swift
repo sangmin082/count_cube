@@ -2,9 +2,8 @@ import SwiftUI
 
 /// 함께 하기 로비 — 방 만들기 / 방코드로 입장, 두 사람이 모이면 게임 화면으로 바뀐다
 struct OnlineScreen: View {
-    /// 방을 만들 때 쓰는 설정. 입장하는 쪽은 방장의 설정을 따른다
+    /// 방을 만들 때 쓰는 난이도. 입장하는 쪽은 방장의 난이도를 따른다
     let level: Level
-    let locksOnWrong: Bool
 
     @StateObject private var client = RoomClient()
     @State private var joinCode = ""
@@ -25,8 +24,7 @@ struct OnlineScreen: View {
         // 연결이 끊긴 뒤에도 끝난 판을 볼 수 있게, 한번 만든 게임 화면은 그대로 둔다
         .onReceive(client.$state) { newState in
             if case .matched(let isHost) = newState, gameModel == nil {
-                gameModel = GameModel(mode: .online(isHost: isHost), level: level,
-                                      locksOnWrong: locksOnWrong, client: client)
+                gameModel = GameModel(mode: .online(isHost: isHost), level: level, client: client)
                 Haptics.success()
             }
         }
@@ -82,8 +80,6 @@ struct OnlineScreen: View {
                 HStack(spacing: 4) {
                     Text("내가 만드는 방:")
                     Text(level.label)
-                    Text(verbatim: "·")
-                    Text(lockLabel)
                 }
                 .font(.caption)
                 .foregroundStyle(Theme.inkSoft)
@@ -122,8 +118,6 @@ struct OnlineScreen: View {
             .padding(.top, 6)
         }
     }
-
-    private var lockLabel: LocalizedStringKey { locksOnWrong ? "오답 잠금 20초" : "오답 잠금 없음" }
 
     private func join() {
         guard joinCode.count == 6 else { return }
