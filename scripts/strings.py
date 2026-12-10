@@ -13,6 +13,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 APP = ROOT / "CountCube"
 
 STRINGS = {
+    "광고 제거": "Remove Ads",
+    "광고 제거 %@": "Remove Ads %@",
+    "구매 복원": "Restore Purchase",
+    "결제를 마치지 못했습니다": "The purchase didn't go through",
+    "확인": "OK",
+    "잠시 후 다시 시도해 주세요.": "Please try again shortly.",
     "큐브 세기":
         "Cube Count",
     "보이지 않는 큐브까지, 누구보다 먼저":
@@ -179,7 +185,7 @@ STRINGS = {
 
 
 # 문구에 끼워 넣는 변수 중 문자열인 것
-STRING_VARIABLES = {"seconds", "mine", "theirs", "code"}
+STRING_VARIABLES = {"seconds", "mine", "theirs", "code", "price"}
 
 
 def catalog(entries):

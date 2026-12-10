@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- 추적·데이터 수집 없음 (함께 하기는 답을 맞힌 시간을 전달하는 릴레이 서버만 사용) -->
+	<!-- 추적·데이터 수집 없음. 함께 하기는 릴레이 서버만 쓰고, 광고(AdMob SDK)는 자체 개인정보 매니페스트를 갖고 있다 -->
 	<key>NSPrivacyTracking</key>
 	<false/>
 	<key>NSPrivacyCollectedDataTypes</key>

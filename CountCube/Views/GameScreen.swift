@@ -38,10 +38,17 @@ struct GameScreen: View {
                 }
             }
             .padding(.bottom, 8)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                // 광고는 판이 끝난 뒤에만
+                if model.phase == .finished { BannerSlot() }
+            }
         }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showTutorial) { TutorialView() }
         .onReceive(clock) { _ in model.tick() }
+        .onChange(of: model.phase) { _, phase in
+            if phase == .finished { AdManager.shared.gameFinished() }
+        }
     }
 
     // MARK: - 머리글
@@ -254,9 +261,16 @@ struct GameScreen: View {
                 .accessibilityIdentifier("detail")
 
             HStack(spacing: 10) {
-                Button("홈으로") { dismiss() }
+                Button("홈으로") { AdManager.shared.showInterstitialIfDue { dismiss() } }
                     .buttonStyle(InkButtonStyle())
-                Button("한 판 더") { model.requestRematch() }
+                Button("한 판 더") {
+                    if model.isOnline {
+                        // 상대를 기다리게 하지 않는다
+                        model.requestRematch()
+                    } else {
+                        AdManager.shared.showInterstitialIfDue { model.requestRematch() }
+                    }
+                }
                     .buttonStyle(InkButtonStyle(filled: true))
                     .disabled(!model.canRematch)
                     .accessibilityIdentifier("again")

@@ -3,7 +3,7 @@
 쌓여 있는 큐브가 모두 몇 개인지, 누구보다 먼저 맞히는 게임. SwiftUI로 만든 네이티브 iOS 게임.
 
 - Bundle ID: `com.countcube.game`
-- 데이터 수집 없음 · 한국어/영어 · 함께 하기만 네트워크 사용
+- 한국어/영어 · 광고(AdMob)와 '광고 제거' 인앱결제 · 함께 하기는 릴레이 서버 사용
 
 ## 게임 규칙
 
@@ -28,10 +28,10 @@ CountCube/
   Engine/   Puzzle.swift(큐브 더미·가려짐 판정·문제 만들기) Match.swift(규칙 상수·대결 승패·받은 문제 검증)
   Online/   RoomClient(WebSocket 클라이언트) OnlineConfig(서버 주소·게임 이름)
   Views/    HomeView / TutorialView / GameScreen + GameModel / OnlineScreen / CubeStackView(등각 투영 그림)
-            / Keypad / Theme / Haptics / Stats
+            / Keypad / Theme / Haptics / Stats / AdManager(광고) / Store(광고 제거 결제)
 Tests/CountCubeCoreTests/   엔진 단위 테스트 (Package.swift)
 CountCubeUITests/           시뮬레이터에서 눌러 보는 테스트 + 스크린샷
-scripts/                    strings.py(번역표 → xcstrings) icon.py(아이콘) asc.py(App Store Connect) tester.py(내부 테스터)
+scripts/                    strings.py(번역표 → xcstrings) icon.py(아이콘) asc.py(App Store Connect) tester.py(내부 테스터) iap.py(인앱결제)
 ```
 
 - **튜토리얼**: 가려진 큐브 → 칸마다 높이 읽기 → 직접 세어 보기 → 게임 방법, 네 장. 처음 켜면 자동으로 뜬다
@@ -52,6 +52,18 @@ scripts/                    strings.py(번역표 → xcstrings) icon.py(아이�
 4. 한 판 더 → `{"rematch":true}`. 둘 다 보내면 방장이 새 문제를 낸다
 
 시간은 각자 자기 화면에 문제가 공개된 때부터 재므로 전송 지연이 승패를 바꾸지 않는다.
+
+### 광고와 광고 제거
+
+- 광고는 AdMob(`Views/AdManager.swift`). 배너는 홈과 결과 화면 아래, 전면 광고는 세 판이 끝날 때마다 한 번
+  결과 화면을 떠날 때(혼자 하기의 '한 판 더', '홈으로') 나온다. **문제를 푸는 동안에는 광고가 없다.**
+- **지금은 구글의 테스트용 ID가 들어 있다.** 출시 전에 AdMob에서 앱과 광고 단위(배너·전면)를 만들고 세 곳을 바꾼다:
+  `Info.plist`의 `GADApplicationIdentifier`, `AdManager.bannerUnitID`, `AdManager.interstitialUnitID`
+- '광고 제거'는 StoreKit 2의 비소모성 상품 `com.countcube.game.removeads`(`Views/Store.swift`).
+  사면 배너와 전면 광고가 모두 사라지고, '구매 복원'으로 다른 기기에서도 되살릴 수 있다.
+- App Store Connect의 상품은 Actions 탭의 **In-app purchase** 워크플로(`scripts/iap.py`)로 만든다(가격은 한국 기준).
+  심사용 스크린샷은 심사에 낼 때 App Store Connect에서 직접 넣는다.
+- UI 테스트(`-uiTest`)에서는 광고를 끈다.
 
 ### 문구 고치기
 

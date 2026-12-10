@@ -5,6 +5,7 @@ struct HomeView: View {
     @AppStorage("locksOnWrong") private var locksOnWrong = false
     @AppStorage("tutorialSeen") private var tutorialSeen = false
     @State private var showTutorial = false
+    @ObservedObject private var store = Store.shared
     /// 게임에서 돌아오면 기록을 다시 읽는다
     @State private var statsTick = 0
 
@@ -29,12 +30,23 @@ struct HomeView: View {
                     Text("먼저 맞힌 사람이 이깁니다 · 함께 하기는 방장의 난이도와 오답 잠금을 따릅니다")
                         .font(.caption)
                         .foregroundStyle(Theme.inkSoft)
-                        .padding(.bottom, 20)
+                        .padding(.bottom, store.adsRemoved ? 20 : 10)
+
+                    if !store.adsRemoved {
+                        purchaseRow
+                            .padding(.bottom, 10)
+                    }
                 }
                 .padding(.horizontal, 28)
+                .safeAreaInset(edge: .bottom, spacing: 0) { BannerSlot() }
             }
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showTutorial) { TutorialView() }
+            .alert("결제를 마치지 못했습니다", isPresented: $store.showsFailure) {
+                Button("확인", role: .cancel) {}
+            } message: {
+                Text("잠시 후 다시 시도해 주세요.")
+            }
             .onAppear {
                 statsTick += 1
                 // 처음 켰을 때는 튜토리얼부터 (UI 테스트에서는 건너뛴다)
@@ -120,6 +132,43 @@ struct HomeView: View {
                 }
         }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    // MARK: - 광고 제거
+
+    private var purchaseLabel: LocalizedStringKey {
+        if let price = store.product?.displayPrice { return "광고 제거 \(price)" }
+        return "광고 제거"
+    }
+
+    private var purchaseRow: some View {
+        HStack(spacing: 16) {
+            Button {
+                Task { await store.purchase() }
+            } label: {
+                Text(purchaseLabel)
+                    .font(.system(.footnote, weight: .bold))
+                    .foregroundStyle(Theme.ink)
+                    .padding(.vertical, 6)
+                    .padding(.horizontal, 12)
+                    .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Theme.ink, lineWidth: 1.2))
+            }
+            .accessibilityIdentifier("removeAds")
+            Button {
+                Task { await store.restore() }
+            } label: {
+                Text("구매 복원")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.inkSoft)
+                    .underline()
+            }
+            .accessibilityIdentifier("restore")
+            if store.isBusy {
+                ProgressView().tint(Theme.inkSoft)
+            }
+            Spacer()
+        }
+        .disabled(store.isBusy)
     }
 
     private var soloDetail: LocalizedStringKey {

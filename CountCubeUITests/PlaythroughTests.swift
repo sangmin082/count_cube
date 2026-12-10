@@ -61,6 +61,8 @@ final class PlaythroughTests: XCTestCase {
     func testHomeAndTutorial() {
         XCTAssertTrue(app.staticTexts["큐브 세기"].waitForExistence(timeout: 5))
         shot("01-home")
+        XCTAssertTrue(app.buttons["removeAds"].exists, "광고 제거 버튼이 없음")
+        XCTAssertTrue(app.buttons["restore"].exists)
         app.buttons["tutorial"].tap()
         let title = element("tutorial-title")
         XCTAssertTrue(title.waitForExistence(timeout: 5))
