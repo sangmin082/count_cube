@@ -8,10 +8,17 @@ import SwiftUI
 final class AdManager: NSObject, ObservableObject {
     static let shared = AdManager()
 
-    // 구글의 테스트용 광고 단위. 실제 ID로 바꿀 때 Info.plist의 GADApplicationIdentifier도 함께 바꾼다
+    // 광고 단위 (앱 ID는 Info.plist의 GADApplicationIdentifier).
+    // 개발용(Debug) 빌드에서는 실제 광고를 실수로 누르지 않도록 구글의 테스트용 단위를 쓴다
+    #if DEBUG
     static let bannerUnitID = "ca-app-pub-3940256099942544/2435281174"
     static let interstitialUnitID = "ca-app-pub-3940256099942544/4411468910"
     static let rewardedUnitID = "ca-app-pub-3940256099942544/1712485313"
+    #else
+    static let bannerUnitID = "ca-app-pub-1063542820867439/1158794027"
+    static let interstitialUnitID = "ca-app-pub-1063542820867439/7941045985"
+    static let rewardedUnitID = "ca-app-pub-1063542820867439/7532630689"
+    #endif
     /// 이만큼 판이 끝날 때마다 전면 광고를 한 번 보여 준다
     static let gamesPerInterstitial = 3
 
