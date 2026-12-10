@@ -4,6 +4,7 @@ struct GameScreen: View {
     @StateObject private var model: GameModel
     @Environment(\.dismiss) private var dismiss
     @State private var showTutorial = false
+    @ObservedObject private var store = Store.shared
     private let clock = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
     /// UI 테스트가 정답을 읽을 수 있게 한다 (-uiTest로 실행했을 때만)
     private let exposesAnswer = ProcessInfo.processInfo.arguments.contains("-uiTest")
@@ -152,12 +153,44 @@ struct GameScreen: View {
                     .foregroundStyle(Theme.inkSoft)
             }
         case .playing, .finished:
-            CubeStackView(puzzle: model.puzzle, showHeights: model.phase == .finished)
+            CubeStackView(puzzle: model.puzzle, showHeights: model.phase == .finished, hintCells: model.hintCells)
                 .accessibilityElement()
                 .accessibilityLabel(Text("큐브 더미"))
                 .accessibilityValue(exposesAnswer ? Text(verbatim: "\(model.puzzle.count)") : Text(verbatim: ""))
                 .accessibilityIdentifier("board")
+                .overlay(alignment: .topTrailing) {
+                    if model.canUseHint { hintButton }
+                }
         }
+    }
+
+    /// 힌트: 뒤쪽 절반 칸의 높이를 적어 준다. 광고 제거를 사지 않았으면 보상형 광고를 본 뒤에 준다
+    private var hintButton: some View {
+        Button {
+            model.pause()
+            AdManager.shared.showRewarded { earned in
+                model.resume(withHint: earned)
+            }
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: "lightbulb.fill")
+                Text("힌트")
+                if AdManager.shared.isEnabled, !store.adsRemoved {
+                    Text("광고")
+                        .font(.system(size: 10, weight: .heavy))
+                        .foregroundStyle(Theme.paper)
+                        .padding(.horizontal, 4)
+                        .padding(.vertical, 1)
+                        .background(Capsule().fill(Theme.inkSoft))
+                }
+            }
+            .font(.system(.footnote, weight: .bold))
+            .foregroundStyle(Theme.ink)
+            .padding(.vertical, 6)
+            .padding(.horizontal, 10)
+            .background(Capsule().fill(Theme.paper).overlay(Capsule().strokeBorder(Theme.ink, lineWidth: 1.2)))
+        }
+        .accessibilityIdentifier("hint")
     }
 
     // MARK: - 답 입력
@@ -233,6 +266,7 @@ struct GameScreen: View {
         case (.some, .some):
             return "나 \(mine)초 · 상대 \(theirs)초 · 정답은 \(answer)개"
         case (.some, nil):
+            if model.hintUsed { return "\(mine)초 · 힌트 사용 · 오답 \(model.wrongCount)번 · 정답은 \(answer)개" }
             return "\(mine)초 · 오답 \(model.wrongCount)번 · 정답은 \(answer)개"
         }
     }

@@ -5,6 +5,8 @@ struct CubeStackView: View {
     let puzzle: Puzzle
     /// 풀이: 칸마다 윗면에 높이를 적는다
     var showHeights = false
+    /// 힌트: 이 칸들(heights의 인덱스)에만 높이를 적는다
+    var hintCells: Set<Int> = []
 
     var body: some View {
         Canvas { context, size in
@@ -80,7 +82,7 @@ struct CubeStackView: View {
                     let face = quad(point(fx, fy, z), point(fx + 1, fy, z), point(fx + 1, fy + 1, z), point(fx, fy + 1, z))
                     context.fill(face, with: .color(Theme.cubeTop))
                     context.stroke(face, with: .color(Theme.ink), style: line)
-                    if showHeights {
+                    if showHeights || hintCells.contains(y * n + x) {
                         context.draw(
                             Text(verbatim: "\(h)")
                                 .font(.system(size: u * 0.44, weight: .heavy, design: .rounded))

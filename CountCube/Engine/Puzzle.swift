@@ -99,6 +99,17 @@ public struct Puzzle: Equatable, Sendable {
         return true
     }
 
+    // MARK: - 힌트
+
+    /// 힌트로 높이를 알려 줄 칸들(heights의 인덱스): 가장 뒤쪽부터 절반. 가려진 큐브가 많아 세기 어려운 쪽이다.
+    public var hintCells: Set<Int> {
+        let order = (0..<size * size).sorted {
+            let a = $0 % size + $0 / size, b = $1 % size + $1 / size
+            return a == b ? $0 < $1 : a < b
+        }
+        return Set(order.prefix((size * size + 1) / 2))
+    }
+
     // MARK: - 문제 만들기
 
     /// 난이도에 맞는 문제 하나. 뒤가 높고 앞이 낮은 더미에 들쭉날쭉함을 섞고,

@@ -37,6 +37,8 @@ final class GameModel: ObservableObject {
     /// 내가 맞힌 시각. 못 맞히고 끝났으면 nil
     @Published private(set) var playerTime: Double?
     @Published private(set) var isNewBest = false
+    /// 이번 판에 힌트를 썼다 (혼자 하기에서만, 한 판에 한 번). 힌트를 쓴 판은 최고 기록에 넣지 않는다
+    @Published private(set) var hintUsed = false
 
     // 함께 하기
     @Published private(set) var rivalTime: Double?
@@ -52,6 +54,8 @@ final class GameModel: ObservableObject {
     private var openedAt = Date()
     /// 이번 판을 시작할 때의 점수
     private var scoreBefore = (mine: 0, rival: 0)
+    /// 시계를 멈춘 때 (힌트 광고를 보는 동안)
+    private var pausedAt: Date?
 
     init(mode: GameMode, level: Level, locksOnWrong: Bool, client: RoomClient? = nil) {
         self.mode = mode
@@ -76,7 +80,13 @@ final class GameModel: ObservableObject {
         return Int((lockedUntil - elapsed).rounded(.up))
     }
 
-    var canType: Bool { phase == .playing && lockRemaining == nil }
+    var canType: Bool { phase == .playing && lockRemaining == nil && pausedAt == nil }
+
+    /// 힌트를 볼 수 있는가
+    var canUseHint: Bool { !isOnline && phase == .playing && !hintUsed && pausedAt == nil }
+
+    /// 힌트로 높이를 적어 줄 칸
+    var hintCells: Set<Int> { hintUsed ? puzzle.hintCells : [] }
 
     /// 한 판 더를 누를 수 있는가
     var canRematch: Bool { phase == .finished && !rivalLeft && !iWantRematch }
@@ -100,6 +110,8 @@ final class GameModel: ObservableObject {
         wrongCount = 0
         playerTime = nil
         isNewBest = false
+        hintUsed = false
+        pausedAt = nil
         rivalTime = nil
         rivalWrong = 0
         outcome = nil
@@ -112,7 +124,7 @@ final class GameModel: ObservableObject {
 
     /// 화면이 0.1초마다 부른다
     func tick(now: Date = Date()) {
-        guard phase != .finished, phase != .waiting else { return }
+        guard phase != .finished, phase != .waiting, pausedAt == nil else { return }
         let t = now.timeIntervalSince(openedAt)
         guard t >= 0 else {
             phase = .countdown(Int((-t).rounded(.up)))
@@ -124,6 +136,25 @@ final class GameModel: ObservableObject {
         }
         elapsed = t
         if let lockedUntil, lockedUntil <= t { self.lockedUntil = nil }
+    }
+
+    // MARK: - 힌트
+
+    /// 힌트 광고를 보는 동안 시계를 멈춘다
+    func pause() {
+        guard canUseHint else { return }
+        pausedAt = Date()
+    }
+
+    /// 광고가 끝났다. 멈춘 만큼 시계를 뒤로 밀고, 끝까지 봤으면 힌트를 준다
+    func resume(withHint: Bool) {
+        guard let pausedAt else { return }
+        openedAt = openedAt.addingTimeInterval(Date().timeIntervalSince(pausedAt))
+        self.pausedAt = nil
+        if withHint, phase == .playing {
+            hintUsed = true
+            Haptics.place()
+        }
     }
 
     // MARK: - 입력
@@ -165,7 +196,7 @@ final class GameModel: ObservableObject {
             outcome = Duel.outcome(mine: playerTime, theirs: rivalTime, iAmHost: isHost)
             myWins = scoreBefore.mine + (outcome == .win ? 1 : 0)
             rivalWins = scoreBefore.rival + (outcome == .lose ? 1 : 0)
-        } else if let playerTime {
+        } else if let playerTime, !hintUsed {
             isNewBest = Stats.addSolo(time: playerTime, level: level)
         }
         if outcome == .lose { Haptics.failure() } else { Haptics.success() }

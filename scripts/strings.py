@@ -13,6 +13,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 APP = ROOT / "CountCube"
 
 STRINGS = {
+    "힌트": "Hint",
+    "광고": "AD",
+    "%@초 · 힌트 사용 · 오답 %lld번 · 정답은 %lld개": "%@s · hint used · %lld wrong · the answer was %lld",
+    "혼자 하기에서 막히면 힌트를 눌러 보세요. 광고를 하나 보면 뒤쪽 절반 칸의 높이를 적어 줍니다. 힌트를 쓴 판은 최고 기록에 들어가지 않습니다.":
+        "Stuck in a solo game? Tap Hint. Watch one ad and the back half of the columns show their heights. Games where you use a hint don't count toward your best time.",
     "광고 제거": "Remove Ads",
     "광고 제거 %@": "Remove Ads %@",
     "구매 복원": "Restore Purchase",

@@ -93,6 +93,12 @@ final class PlaythroughTests: XCTestCase {
         let answer = revealedAnswer()
         shot("07-solo-puzzle")
 
+        // 힌트: 한 판에 한 번 (UI 테스트에서는 광고 없이 바로 준다)
+        XCTAssertTrue(app.buttons["hint"].waitForExistence(timeout: 3))
+        app.buttons["hint"].tap()
+        XCTAssertFalse(app.buttons["hint"].waitForExistence(timeout: 1), "힌트를 두 번 쓸 수 있음")
+        shot("07b-solo-hint")
+
         enter(answer + 1)
         XCTAssertTrue(element("wrongCount").waitForExistence(timeout: 3), "오답 수가 보이지 않음")
         XCTAssertFalse(element("lock").exists, "잠금을 껐는데 잠김")
@@ -102,6 +108,7 @@ final class PlaythroughTests: XCTestCase {
         XCTAssertTrue(element("result").waitForExistence(timeout: 5))
         XCTAssertEqual(element("result").label, "정답!")
         XCTAssertTrue(element("detail").label.contains("오답 1번"))
+        XCTAssertTrue(element("detail").label.contains("힌트 사용"))
         shot("08-solo-result")
 
         // 한 판 더: 다시 카운트다운부터

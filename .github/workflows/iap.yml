@@ -6,7 +6,7 @@ on:
     inputs:
       krw:
         description: "한국 가격(원)"
-        default: "1100"
+        default: "3300"
 
 jobs:
   create:

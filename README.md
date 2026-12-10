@@ -56,9 +56,11 @@ scripts/                    strings.py(번역표 → xcstrings) icon.py(아이�
 ### 광고와 광고 제거
 
 - 광고는 AdMob(`Views/AdManager.swift`). 배너는 홈과 결과 화면 아래, 전면 광고는 세 판이 끝날 때마다 한 번
-  결과 화면을 떠날 때(혼자 하기의 '한 판 더', '홈으로') 나온다. **문제를 푸는 동안에는 광고가 없다.**
-- **지금은 구글의 테스트용 ID가 들어 있다.** 출시 전에 AdMob에서 앱과 광고 단위(배너·전면)를 만들고 세 곳을 바꾼다:
-  `Info.plist`의 `GADApplicationIdentifier`, `AdManager.bannerUnitID`, `AdManager.interstitialUnitID`
+  결과 화면을 떠날 때(혼자 하기의 '한 판 더', '홈으로') 나온다. 그 밖에 문제를 푸는 동안에는 광고가 없다.
+- **힌트**(혼자 하기, 한 판에 한 번): 보상형 광고를 끝까지 보면 뒤쪽 절반 칸의 높이를 적어 준다. 광고를 보는 동안
+  시계는 멈춘다. 힌트를 쓴 판은 최고 기록에 넣지 않는다. 광고 제거를 샀거나 광고를 못 불러왔으면 그냥 준다.
+- **지금은 구글의 테스트용 ID가 들어 있다.** 출시 전에 AdMob에서 앱과 광고 단위(배너·전면·보상형)를 만들고 네 곳을 바꾼다:
+  `Info.plist`의 `GADApplicationIdentifier`, `AdManager`의 `bannerUnitID` · `interstitialUnitID` · `rewardedUnitID`
 - '광고 제거'는 StoreKit 2의 비소모성 상품 `com.countcube.game.removeads`(`Views/Store.swift`).
   사면 배너와 전면 광고가 모두 사라지고, '구매 복원'으로 다른 기기에서도 되살릴 수 있다.
 - App Store Connect의 상품은 Actions 탭의 **In-app purchase** 워크플로(`scripts/iap.py`)로 만든다(가격은 한국 기준).

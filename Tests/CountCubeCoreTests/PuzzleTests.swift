@@ -65,6 +65,20 @@ final class PuzzleTests: XCTestCase {
         }
     }
 
+    func testHintCellsAreTheBackHalf() {
+        let small = Puzzle(rows: [[3, 2, 1], [2, 1, 0], [1, 0, 0]])
+        // 3×3: 뒤쪽 대각선부터 다섯 칸 — (0,0) (1,0) (0,1) (2,0) (1,1)
+        XCTAssertEqual(small.hintCells, [0, 1, 3, 2, 4])
+        var rng = SeededGenerator(seed: 1)
+        for level in Level.allCases {
+            let puzzle = Puzzle.generate(level: level, using: &rng)
+            let n = puzzle.size
+            XCTAssertEqual(puzzle.hintCells.count, (n * n + 1) / 2)
+            XCTAssertTrue(puzzle.hintCells.contains(0))
+            XCTAssertFalse(puzzle.hintCells.contains(n * n - 1))      // 맨 앞 칸은 알려 주지 않는다
+        }
+    }
+
     func testSameSeedSamePuzzle() {
         var a = SeededGenerator(seed: 7), b = SeededGenerator(seed: 7), c = SeededGenerator(seed: 8)
         let first = Puzzle.generate(level: .hard, using: &a)
