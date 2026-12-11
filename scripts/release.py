@@ -83,12 +83,33 @@ The app shows ads. A one-time "Remove Ads" purchase turns off banner and full-sc
     },
 }
 
-REVIEW_NOTES = """No sign-in is needed.
+REVIEW_NOTES = """No sign-in is needed. The app has no accounts and no user-generated content.
 
-- Solo: tap "혼자 하기 / Solo", count the cubes and enter the number on the keypad.
-- Play Together: needs two devices. One taps "함께 하기 / Play Together" and creates a room; the other enters the 4-character room code. The relay server may take up to a minute to wake on the first connection.
-- In-app purchase: "광고 제거 / Remove Ads" (non-consumable) and "구매 복원 / Restore Purchase" are at the bottom of the home screen.
-- Ads: Google AdMob banner, interstitial and rewarded (rewarded is shown when the player taps Hint in a solo game). The app does not use App Tracking Transparency.
+1. PURPOSE AND AUDIENCE
+Cube Count is a casual brain game for a general audience. The player sees an isometric pile of cubes and enters how many cubes there are, including the ones hidden behind and underneath. It trains spatial reasoning and mental counting, and gives players a quick puzzle to play alone or against a friend.
+
+2. HOW TO USE THE MAIN FEATURES
+- Tutorial: tap "튜토리얼 / Tutorial" on the home screen (4 pages, with one practice pile).
+- Solo: choose Easy, Normal or Hard under "혼자 하기 / Solo", then tap it. Count the cubes, type the number on the keypad and tap Enter. A wrong answer can be retried right away. The Hint button shows the heights of the back columns after a rewarded ad.
+- Play Together: needs two devices. On one, tap "함께 하기 / Play Online" and create a room. On the other, enter the room code. Both get the same puzzle and the first correct answer wins. The first connection may take up to a minute while the relay server wakes up.
+- No login credentials or sample files are required.
+
+3. EXTERNAL SERVICES
+- Google AdMob (Google Mobile Ads SDK): banner, interstitial and rewarded ads.
+- Apple StoreKit: the in-app purchase.
+- Our own WebSocket relay server (hosted on Render) that passes the room code and game events between the two players in Play Together. It stores no personal data.
+- No analytics, authentication or AI services.
+
+4. REGIONS
+The app works the same in every region. It is localized in Korean and English.
+
+5. REGULATED CONTENT
+None. The app is not in a regulated industry and contains no third-party protected material. All puzzles are generated on the device and all artwork is our own.
+
+6. IN-APP PURCHASE
+One non-consumable: "광고 제거 / Remove Ads" (com.countcube.game.removeads). It permanently turns off all ads; hints then work without an ad. "Remove Ads" and "구매 복원 / Restore Purchase" are at the bottom of the home screen.
+
+The app does not use App Tracking Transparency.
 """
 
 BOOL_RATINGS = {
