@@ -110,7 +110,6 @@ struct GameScreen: View {
         if model.rivalLeft { return "상대가 나갔습니다" }
         switch model.phase {
         case .waiting: return "방장이 문제를 내는 중…"
-        case .countdown: return "두 사람에게 같은 문제가 공개됩니다"
         case .playing:
             if model.rivalWrong > 0 { return "상대 오답 \(model.rivalWrong)번" }
             return "상대도 세는 중…"
@@ -130,18 +129,6 @@ struct GameScreen: View {
             VStack(spacing: 12) {
                 ProgressView().tint(Theme.inkSoft)
                 Text("방장이 문제를 내는 중…")
-                    .font(.system(.body, design: .serif))
-                    .italic()
-                    .foregroundStyle(Theme.inkSoft)
-            }
-        case .countdown(let seconds):
-            VStack(spacing: 12) {
-                Text(verbatim: "\(seconds)")
-                    .font(.system(size: 96, weight: .black, design: .serif))
-                    .foregroundStyle(Theme.ink)
-                    .contentTransition(.numericText())
-                    .accessibilityIdentifier("countdown")
-                Text("곧 문제가 공개됩니다")
                     .font(.system(.body, design: .serif))
                     .italic()
                     .foregroundStyle(Theme.inkSoft)

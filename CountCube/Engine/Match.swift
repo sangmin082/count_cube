@@ -1,11 +1,5 @@
 import Foundation
 
-/// 게임의 고정 규칙
-public enum Rules {
-    /// 문제 공개 전 카운트다운(초)
-    public static let countdown: Double = 3
-}
-
 /// 함께 하기 한 판의 결과
 public enum Outcome: Equatable, Sendable {
     case win, lose

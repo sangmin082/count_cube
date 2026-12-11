@@ -49,8 +49,6 @@ STRINGS = {
         "Hard",
     "나가기":
         "Leave",
-    "곧 문제가 공개됩니다":
-        "The puzzle is about to be revealed",
     "큐브 더미":
         "Cube pile",
     "개":
@@ -89,8 +87,6 @@ STRINGS = {
         "Count again. Each column now shows its height.",
     "다음":
         "Next",
-    "두 사람에게 같은 문제가 공개됩니다":
-        "Both players get the same puzzle",
     "먼저 맞힌 사람이 이깁니다":
         "First correct answer wins",
     "모두 몇 개일까요? 아래 숫자판으로 답을 넣어 보세요.":
@@ -181,8 +177,8 @@ STRINGS = {
         "Solo",
     "방을 만들어 방코드를 친구에게 보내세요. 두 사람에게 같은 문제가 동시에 공개되고, 먼저 맞힌 사람이 이깁니다. 난이도는 방을 만든 사람이 고릅니다.":
         "Create a room and send the code to a friend. You both get the same puzzle at the same moment, and the first correct answer wins. Whoever creates the room picks the difficulty.",
-    "카운트다운이 끝나면 문제가 공개되고 시계가 돕니다. 틀려도 바로 다시 답을 낼 수 있고, 난이도마다 최고 기록이 남습니다.":
-        "When the countdown ends the puzzle is revealed and the clock runs. A wrong answer doesn't stop you from trying again, and your best time is kept for each difficulty.",
+    "시작하면 바로 문제가 공개되고 시계가 돕니다. 틀려도 바로 다시 답을 낼 수 있고, 난이도마다 최고 기록이 남습니다.":
+        "The puzzle is revealed as soon as you start and the clock runs. A wrong answer doesn't stop you from trying again, and your best time is kept for each difficulty.",
     "틀려도 바로 다시 낼 수 있습니다 · 함께 하기는 방을 만든 사람의 난이도를 따릅니다":
         "Wrong answers don't lock you out · online games use the room creator's difficulty",
 }

@@ -118,7 +118,7 @@ final class OnlinePlayTests: XCTestCase {
         app.buttons["again"].tap()
         let second = try await peer.receiveMove("start")
         XCTAssertNotNil(second["start"], "둘째 판의 문제가 전달되지 않았습니다")
-        // 카운트다운이 끝나 숫자판이 열릴 때까지 기다린다
+        // 새 문제가 와서 숫자판이 열릴 때까지 기다린다
         let open = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: app.buttons["key-1"])
         await fulfillment(of: [open], timeout: 15)
         try await peer.send(["type": "move", "move": ["done": 0.5]])

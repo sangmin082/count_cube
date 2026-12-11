@@ -7,14 +7,12 @@ enum GameMode: Equatable {
     case online(isHost: Bool)
 }
 
-/// 한 판의 진행: (문제 기다리기 →) 카운트다운 → 문제 공개 → 답 입력(틀려도 바로 다시 낼 수 있다) → 결과
+/// 한 판의 진행: (문제 기다리기 →) 문제 공개 → 답 입력(틀려도 바로 다시 낼 수 있다) → 결과
 @MainActor
 final class GameModel: ObservableObject {
     enum Phase: Equatable {
         /// 방장이 문제를 보내 주기를 기다리는 중
         case waiting
-        /// 문제 공개까지 남은 초
-        case countdown(Int)
         case playing
         case finished
     }
@@ -82,7 +80,7 @@ final class GameModel: ObservableObject {
 
     // MARK: - 한 판 시작
 
-    /// 새 문제를 내고 카운트다운을 시작한다 (혼자 하기, 또는 방장)
+    /// 새 문제를 내고 바로 공개한다 (혼자 하기, 또는 방장)
     private func startRound() {
         let puzzle = Puzzle.generate(level: level)
         client?.sendStart(puzzle: puzzle, level: level)
@@ -91,8 +89,9 @@ final class GameModel: ObservableObject {
 
     private func begin(_ puzzle: Puzzle) {
         self.puzzle = puzzle
-        openedAt = Date().addingTimeInterval(Rules.countdown)
-        phase = .countdown(Int(Rules.countdown))
+        openedAt = Date()
+        phase = .playing
+        Haptics.place()
         elapsed = 0
         entry = ""
         wrongCount = 0
@@ -113,15 +112,7 @@ final class GameModel: ObservableObject {
     /// 화면이 0.1초마다 부른다
     func tick(now: Date = Date()) {
         guard phase != .finished, phase != .waiting, pausedAt == nil else { return }
-        let t = now.timeIntervalSince(openedAt)
-        guard t >= 0 else {
-            phase = .countdown(Int((-t).rounded(.up)))
-            return
-        }
-        if phase != .playing {
-            phase = .playing
-            Haptics.place()
-        }
+        let t = max(0, now.timeIntervalSince(openedAt))
         elapsed = t
     }
 

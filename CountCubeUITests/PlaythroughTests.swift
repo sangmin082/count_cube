@@ -51,7 +51,6 @@ final class PlaythroughTests: XCTestCase {
         app.buttons["level-easy"].tap()
         XCTAssertTrue(app.buttons["level-easy"].isSelected)
         app.buttons["solo"].tap()
-        XCTAssertTrue(element("countdown").waitForExistence(timeout: 3))
     }
 
     // MARK: - 시나리오
@@ -108,9 +107,10 @@ final class PlaythroughTests: XCTestCase {
         XCTAssertTrue(element("detail").label.contains("힌트 사용"))
         shot("08-solo-result")
 
-        // 한 판 더: 다시 카운트다운부터
+        // 한 판 더: 새 문제가 바로 나오고 숫자판이 열린다
         app.buttons["again"].tap()
-        XCTAssertTrue(element("countdown").waitForExistence(timeout: 3))
+        XCTAssertTrue(element("entry").waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["hint"].waitForExistence(timeout: 3), "새 판에서 힌트가 돌아오지 않음")
         _ = revealedAnswer()
     }
 }

@@ -113,22 +113,6 @@
         }
       }
     },
-    "곧 문제가 공개됩니다": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The puzzle is about to be revealed"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "곧 문제가 공개됩니다"
-          }
-        }
-      }
-    },
     "광고": {
       "localizations": {
         "en": {
@@ -317,22 +301,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "닫기"
-          }
-        }
-      }
-    },
-    "두 사람에게 같은 문제가 공개됩니다": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Both players get the same puzzle"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "두 사람에게 같은 문제가 공개됩니다"
           }
         }
       }
@@ -785,6 +753,22 @@
         }
       }
     },
+    "시작하면 바로 문제가 공개되고 시계가 돕니다. 틀려도 바로 다시 답을 낼 수 있고, 난이도마다 최고 기록이 남습니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The puzzle is revealed as soon as you start and the clock runs. A wrong answer doesn't stop you from trying again, and your best time is kept for each difficulty."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시작하면 바로 문제가 공개되고 시계가 돕니다. 틀려도 바로 다시 답을 낼 수 있고, 난이도마다 최고 기록이 남습니다."
+          }
+        }
+      }
+    },
     "알 수 없는 오류가 발생했습니다.": {
       "localizations": {
         "en": {
@@ -1069,22 +1053,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "친구와 한 판"
-          }
-        }
-      }
-    },
-    "카운트다운이 끝나면 문제가 공개되고 시계가 돕니다. 틀려도 바로 다시 답을 낼 수 있고, 난이도마다 최고 기록이 남습니다.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "When the countdown ends the puzzle is revealed and the clock runs. A wrong answer doesn't stop you from trying again, and your best time is kept for each difficulty."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "카운트다운이 끝나면 문제가 공개되고 시계가 돕니다. 틀려도 바로 다시 답을 낼 수 있고, 난이도마다 최고 기록이 남습니다."
           }
         }
       }
