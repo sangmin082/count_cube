@@ -559,6 +559,9 @@ def main():
     version_id, editable = find_version(app_id, args.version)
     if not editable:
         print("이미 심사 중인 버전이 있습니다. 바꾸지 않습니다.")
+        found = must("GET", f"/v1/apps/{app_id}/inAppPurchasesV2", {"limit": 50})["data"]
+        for iap in found:
+            print("인앱결제", iap["attributes"].get("productId"), iap["attributes"].get("state"))
         return
     app_info(app_id)
     locs = version_texts(version_id)
