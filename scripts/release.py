@@ -428,11 +428,59 @@ def review_detail(app_id, version_id):
     print("심사 메모를 넣었습니다")
 
 
+PRIVACY = {  # 수집 항목 → 용도 (AdMob). 신원에 연결되지 않고 추적에 쓰지 않는다
+    "COARSE_LOCATION": ["THIRD_PARTY_ADVERTISING", "ANALYTICS"],
+    "DEVICE_ID": ["THIRD_PARTY_ADVERTISING", "ANALYTICS"],
+    "PRODUCT_INTERACTION": ["THIRD_PARTY_ADVERTISING", "ANALYTICS"],
+    "ADVERTISING_DATA": ["THIRD_PARTY_ADVERTISING", "ANALYTICS"],
+    "CRASH_DATA": ["ANALYTICS"],
+    "PERFORMANCE_DATA": ["ANALYTICS"],
+}
+
+
+def privacy(app_id):
+    """앱 개인정보 답변. 애플이 공개하지 않은 길이라 API 키로는 막혀 있을 수 있다."""
+    status, res = api("GET", f"/v1/apps/{app_id}/dataUsages", {"limit": 500})
+    if status >= 400:
+        print(f"::warning::앱 개인정보 답변을 API로 읽을 수 없습니다 ({status}): {errors(res)}")
+        return False
+    if not res.get("data"):
+        for category, purposes in PRIVACY.items():
+            for purpose in purposes:
+                status, made = api("POST", "/v1/appDataUsages", body={"data": {
+                    "type": "appDataUsages",
+                    "relationships": {
+                        "app": rel("apps", app_id),
+                        "category": rel("appDataUsageCategories", category),
+                        "purpose": rel("appDataUsagePurposes", purpose),
+                        "dataProtection": rel("appDataUsageDataProtections", "DATA_NOT_LINKED_TO_YOU"),
+                    }}})
+                if status >= 400:
+                    print(f"::warning::앱 개인정보 답변을 API로 넣을 수 없습니다 ({status}): {errors(made)}")
+                    return False
+        print("앱 개인정보 답변을 넣었습니다")
+    status, res = api("GET", f"/v1/apps/{app_id}/dataUsagePublishState")
+    if status >= 400 or not res.get("data"):
+        print(f"::warning::앱 개인정보 게시 상태를 읽을 수 없습니다 ({status}): {errors(res)}")
+        return False
+    state = res["data"]
+    if state.get("attributes", {}).get("published"):
+        print("앱 개인정보 답변이 이미 게시되어 있습니다")
+        return True
+    status, res = api("PATCH", f"/v1/appDataUsagesPublishState/{state['id']}", body={"data": {
+        "type": state["type"], "id": state["id"], "attributes": {"published": True}}})
+    if status >= 400:
+        print(f"::warning::앱 개인정보 답변을 게시하지 못했습니다 ({status}): {errors(res)}")
+        return False
+    print("앱 개인정보 답변을 게시했습니다")
+    return True
+
+
 def purchase(app_id, product_id, shots_dir, submit):
     found = must("GET", f"/v1/apps/{app_id}/inAppPurchasesV2", {"filter[productId]": product_id})["data"]
     if not found:
         print("::warning::인앱결제 상품이 없습니다:", product_id)
-        return
+        return True
     iap = found[0]["id"]
     state = found[0]["attributes"].get("state")
     print("인앱결제 상태:", state)
@@ -457,12 +505,15 @@ def purchase(app_id, product_id, shots_dir, submit):
             "relationships": {"inAppPurchaseV2": rel("inAppPurchases", iap)}}})
         if res is not None:
             print("인앱결제를 심사에 냈습니다")
+            return True
+        return False
+    return state in ("WAITING_FOR_REVIEW", "IN_REVIEW", "APPROVED")
 
 
-def submit_review(app_id, version_id):
-    open_states = "READY_FOR_REVIEW,UNRESOLVED_ISSUES"
+def open_submission(app_id, version_id):
+    """심사 묶음을 만들고 버전을 넣는다(아직 내지는 않는다)."""
     found = must("GET", "/v1/reviewSubmissions", {"filter[app]": app_id, "filter[platform]": "IOS",
-                                                  "filter[state]": open_states})["data"]
+                                                  "filter[state]": "READY_FOR_REVIEW,UNRESOLVED_ISSUES"})["data"]
     if found:
         submission = found[0]["id"]
     else:
@@ -476,11 +527,18 @@ def submit_review(app_id, version_id):
             "relationships": {"reviewSubmission": rel("reviewSubmissions", submission),
                               "appStoreVersion": rel("appStoreVersions", version_id)}}})
         if status >= 400:
-            sys.exit("::error::버전을 심사 묶음에 넣지 못했습니다. 애플이 알려 준 빠진 항목:\n" + errors(res))
+            sys.stdout.flush()
+            sys.exit("::error::버전을 심사 묶음에 넣지 못했습니다. 애플이 알려 준 빠진 항목:%0A" + errors(res).replace("\n", "%0A"))
+    print("버전을 심사 묶음에 넣었습니다")
+    return submission
+
+
+def send_submission(submission):
     status, res = api("PATCH", f"/v1/reviewSubmissions/{submission}", body={"data": {
         "type": "reviewSubmissions", "id": submission, "attributes": {"submitted": True}}})
     if status >= 400:
-        sys.exit("::error::심사 제출이 거절되었습니다. 애플이 알려 준 빠진 항목:\n" + errors(res))
+        sys.stdout.flush()
+        sys.exit("::error::심사 제출이 거절되었습니다. 애플이 알려 준 빠진 항목:%0A" + errors(res).replace("\n", "%0A"))
     print("심사에 제출했습니다:", res["data"]["attributes"].get("state"))
     asc.summary("## 심사에 제출했습니다\n\n상태: " + str(res["data"]["attributes"].get("state")))
 
@@ -509,10 +567,17 @@ def main():
     pricing(app_id)
     attach_build(app_id, version_id, args.version)
     review_detail(app_id, version_id)
-    purchase(app_id, args.bundle_id + ".removeads", args.screenshots or ".", args.submit)
+    product = args.bundle_id + ".removeads"
     if args.submit:
-        submit_review(app_id, version_id)
+        privacy(app_id)
+        submission = open_submission(app_id, version_id)
+        # 첫 인앱결제는 버전과 함께 내야 한다. 버전을 묶음에 넣은 뒤에 낸다
+        if not purchase(app_id, product, args.screenshots or ".", True):
+            sys.stdout.flush()
+            sys.exit("::error::인앱결제를 함께 내지 못해 제출을 멈췄습니다. 버전 페이지의 '앱 내 구입 및 구독'에서 광고 제거를 고른 뒤 제출해 주세요.")
+        send_submission(submission)
     else:
+        purchase(app_id, product, args.screenshots or ".", False)
         print("준비만 했습니다. 제출하려면 submit을 켜고 다시 실행하세요.")
 
 
