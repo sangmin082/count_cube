@@ -205,25 +205,31 @@ def app_info(app_id):
     status, res = api("GET", f"/v1/appInfos/{info_id}/ageRatingDeclaration")
     if status < 400 and res.get("data"):
         decl = res["data"]
-        have = decl["attributes"]
-        attrs = {k: v for k, v in BOOL_RATINGS.items() if k in have}
-        attrs.update({k: "NONE" for k in ENUM_RATINGS if k in have})
-        for _ in range(8):
+        skip = ("kidsAgeBand", "developerAgeRatingInfoUrl", "gracRatingClassificationNumber")
+        attrs = {}
+        for k in decl["attributes"]:
+            if "Override" in k or k in skip:
+                continue
+            attrs[k] = "NONE" if k in ENUM_RATINGS else BOOL_RATINGS.get(k, False)
+        for _ in range(12):
             status, res = api("PATCH", f"/v1/ageRatingDeclarations/{decl['id']}", body={"data": {
                 "type": "ageRatingDeclarations", "id": decl["id"], "attributes": attrs}})
             if status < 400:
                 print("연령 등급 설문을 채웠습니다")
                 break
-            # 받지 않는 항목이 있으면 빼고 다시 보낸다
-            text = json.dumps(res)
-            bad = [k for k in attrs if f"'{k}'" in text or f"/{k}\"" in text or f"attributes/{k}" in text]
+            # 형식이 다른 항목은 바꿔 보고(예/아니오 ↔ 없음), 그래도 안 받으면 뺀다
+            bad = {(e.get("source") or {}).get("pointer", "").rsplit("/", 1)[-1] for e in res.get("errors", [])}
+            bad = [k for k in bad if k in attrs]
             if not bad:
                 print(f"::warning::연령 등급 실패: {errors(res)}")
                 break
             for k in bad:
-                attrs.pop(k)
+                if attrs[k] is False:
+                    attrs[k] = "NONE"
+                else:
+                    attrs.pop(k)
         missing = [k for k, v in must("GET", f"/v1/appInfos/{info_id}/ageRatingDeclaration")["data"]["attributes"].items()
-                   if v is None and "Override" not in k and k not in ("kidsAgeBand", "developerAgeRatingInfoUrl")]
+                   if v is None and "Override" not in k and k not in skip]
         if missing:
             print("::warning::연령 등급에서 비어 있는 항목:", ", ".join(missing))
 

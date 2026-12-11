@@ -33,6 +33,10 @@ final class StoreShotTests: XCTestCase {
         }
         continueAfterFailure = false
 
+        // 첫 실행에서는 상태 막대가 덜 그려진 채 찍히는 일이 있어 한 번 띄웠다가 다시 시작한다
+        launch(language)
+        Thread.sleep(forTimeInterval: 3)
+
         // 1. 어려움 문제와 결과
         launch(language)
         app.buttons["level-hard"].tap()
