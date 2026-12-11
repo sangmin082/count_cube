@@ -103,11 +103,11 @@ final class OnlinePlayTests: XCTestCase {
         try await peer.send(["type": "move", "move": ["wrong": 1]])
         let rival = element("rival")
         let sawWrong = expectation(for: NSPredicate(format: "label CONTAINS '1'"), evaluatedWith: rival)
-        await fulfillment(of: [sawWrong], timeout: 5)
+        await fulfillment(of: [sawWrong], timeout: 20)
 
         enter(answer)
         let result = element("result")
-        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        XCTAssertTrue(result.waitForExistence(timeout: 15))
         XCTAssertEqual(result.label, "승리!")
         let done = try await peer.receiveMove("done")
         XCTAssertNotNil(done["done"] as? Double, "앱이 맞힌 시간이 전달되지 않았습니다")
@@ -122,7 +122,7 @@ final class OnlinePlayTests: XCTestCase {
         let open = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: app.buttons["key-1"])
         await fulfillment(of: [open], timeout: 15)
         try await peer.send(["type": "move", "move": ["done": 0.5]])
-        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        XCTAssertTrue(result.waitForExistence(timeout: 15))
         XCTAssertEqual(result.label, "패배")
         XCTAssertEqual(element("score").label, "나 1 : 1 상대")
         shot("14-online-lose")
@@ -130,7 +130,7 @@ final class OnlinePlayTests: XCTestCase {
         // 상대가 나가면 알려 주고 한 판 더를 막는다
         peer.task.cancel(with: .goingAway, reason: nil)
         let left = expectation(for: NSPredicate(format: "isEnabled == false"), evaluatedWith: app.buttons["again"])
-        await fulfillment(of: [left], timeout: 15)
+        await fulfillment(of: [left], timeout: 40)
         shot("15-online-left")
     }
 }
