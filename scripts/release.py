@@ -562,6 +562,12 @@ def main():
         found = must("GET", f"/v1/apps/{app_id}/inAppPurchasesV2", {"limit": 50})["data"]
         for iap in found:
             print("인앱결제", iap["attributes"].get("productId"), iap["attributes"].get("state"))
+            if args.submit and iap["attributes"].get("state") == "READY_TO_SUBMIT":
+                res = soft("인앱결제 제출", "POST", "/v1/inAppPurchaseSubmissions", body={"data": {
+                    "type": "inAppPurchaseSubmissions",
+                    "relationships": {"inAppPurchaseV2": rel("inAppPurchases", iap["id"])}}})
+                if res is not None:
+                    print("인앱결제를 심사에 냈습니다")
         return
     app_info(app_id)
     locs = version_texts(version_id)
