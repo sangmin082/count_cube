@@ -586,6 +586,25 @@ def open_submission(app_id, version_id):
     return submission
 
 
+def add_purchase_item(app_id, submission, product_id):
+    """인앱결제를 버전과 같은 심사 묶음에 넣어 본다."""
+    found = must("GET", f"/v1/apps/{app_id}/inAppPurchasesV2", {"filter[productId]": product_id})["data"]
+    if not found:
+        return False
+    iap = found[0]["id"]
+    items = must("GET", f"/v1/reviewSubmissions/{submission}/items", {"limit": 50})["data"]
+    print("심사 묶음 항목:", [list((i.get("relationships") or {}).keys()) for i in items])
+    for name, kind in (("inAppPurchaseV2", "inAppPurchases"), ("inAppPurchase", "inAppPurchases")):
+        status, res = api("POST", "/v1/reviewSubmissionItems", body={"data": {
+            "type": "reviewSubmissionItems",
+            "relationships": {"reviewSubmission": rel("reviewSubmissions", submission), name: rel(kind, iap)}}})
+        if status < 400:
+            print("인앱결제를 심사 묶음에 넣었습니다")
+            return True
+        print(f"심사 묶음에 인앱결제 넣기({name}) 실패 ({status}): {errors(res)}")
+    return False
+
+
 def send_submission(submission):
     status, res = api("PATCH", f"/v1/reviewSubmissions/{submission}", body={"data": {
         "type": "reviewSubmissions", "id": submission, "attributes": {"submitted": True}}})
@@ -634,7 +653,8 @@ def main():
         privacy(app_id)
         submission = open_submission(app_id, version_id)
         # 첫 인앱결제는 버전과 함께 내야 한다. 버전을 묶음에 넣은 뒤에 낸다
-        if not purchase(app_id, product, args.screenshots or ".", True):
+        bundled = add_purchase_item(app_id, submission, product)
+        if not bundled and not purchase(app_id, product, args.screenshots or ".", True):
             sys.stdout.flush()
             sys.exit("::error::인앱결제를 함께 내지 못해 제출을 멈췄습니다. 버전 페이지의 '앱 내 구입 및 구독'에서 광고 제거를 고른 뒤 제출해 주세요.")
         send_submission(submission)
