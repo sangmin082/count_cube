@@ -58,6 +58,7 @@ VERSION = {
 앱에는 광고가 나오며, "광고 제거"를 한 번 구매하면 배너와 전면 광고가 사라집니다.""",
         "keywords": "큐브,세기,블록,퍼즐,두뇌,공간지각,쌓기,개수,대결,방코드,집중력,암산,입체,도형,미니게임",
         "promotionalText": "가려진 큐브까지 세어 보세요. 혼자 기록에 도전하거나 방코드로 친구와 겨룰 수 있습니다.",
+        "whatsNew": "개발자 웹사이트 주소를 바꾸고 안정성을 높였습니다.",
     },
     "en-US": {
         "description": """How many cubes are in the pile?
@@ -82,6 +83,7 @@ Every puzzle is generated fresh, so you never see the same one twice.
 The app shows ads. A one-time "Remove Ads" purchase turns off banner and full-screen ads.""",
         "keywords": "cube,count,block,puzzle,brain,spatial,stack,3d,math,logic,duel,multiplayer,focus,isometric",
         "promotionalText": "Count every cube, even the hidden ones. Beat your best time or race a friend with a room code.",
+        "whatsNew": "Updated the developer website and improved stability.",
     },
 }
 
@@ -325,8 +327,15 @@ def version_texts(version_id):
     for locale, texts in VERSION.items():
         attrs = dict(texts, supportUrl=SUPPORT_URL, marketingUrl=SITE_URL)
         if locale in locs:
-            must("PATCH", f"/v1/appStoreVersionLocalizations/{locs[locale]}", body={"data": {
+            status, res = api("PATCH", f"/v1/appStoreVersionLocalizations/{locs[locale]}", body={"data": {
                 "type": "appStoreVersionLocalizations", "id": locs[locale], "attributes": attrs}})
+            if status >= 400 and "whatsNew" in json.dumps(res):
+                # 첫 버전에는 '새로운 기능'을 넣을 수 없다
+                attrs.pop("whatsNew")
+                must("PATCH", f"/v1/appStoreVersionLocalizations/{locs[locale]}", body={"data": {
+                    "type": "appStoreVersionLocalizations", "id": locs[locale], "attributes": attrs}})
+            elif status >= 400:
+                sys.exit(f"::error::설명·키워드({locale}) 실패 ({status})\n{errors(res)}")
         else:
             locs[locale] = must("POST", "/v1/appStoreVersionLocalizations", body={"data": {
                 "type": "appStoreVersionLocalizations",
