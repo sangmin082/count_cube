@@ -409,6 +409,14 @@ def attach_build(app_id, version_id, version_string):
                                         "sort": "-uploadedDate", "limit": 10})["data"]
     build = next((b for b in builds if b["attributes"]["processingState"] == "VALID"
                   and not b["attributes"].get("expired")), None)
+    if not builds:
+        recent = must("GET", "/v1/builds", {"filter[app]": app_id, "sort": "-uploadedDate", "limit": 5,
+                                            "include": "preReleaseVersion"})
+        versions = {i["id"]: i["attributes"]["version"] for i in recent.get("included", [])}
+        for b in recent["data"]:
+            pre = (b["relationships"]["preReleaseVersion"].get("data") or {}).get("id")
+            print("최근 빌드", versions.get(pre), b["attributes"]["version"], b["attributes"]["processingState"],
+                  b["attributes"].get("uploadedDate"))
     for b in builds:
         print("빌드", b["attributes"]["version"], b["attributes"]["processingState"], b["attributes"].get("uploadedDate"))
     if build is None:
