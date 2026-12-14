@@ -25,6 +25,8 @@ import asc
 REPO = "https://github.com/sangmin082/count_cube"
 PRIVACY_URL = REPO + "/blob/main/docs/privacy.md"
 SUPPORT_URL = REPO + "/blob/main/docs/support.md"
+# AdMob이 app-ads.txt를 찾는 개발자 웹사이트. 이 도메인의 루트에 app-ads.txt가 있다
+SITE_URL = "https://sangmin082.github.io"
 
 INFO = {
     "ko": {"names": ["큐브 세기"], "subtitle": "쌓인 큐브를 누구보다 빨리 세기"},
@@ -310,7 +312,7 @@ def version_texts(version_id):
     locs = {l["attributes"]["locale"]: l["id"] for l in
             must("GET", f"/v1/appStoreVersions/{version_id}/appStoreVersionLocalizations", {"limit": 50})["data"]}
     for locale, texts in VERSION.items():
-        attrs = dict(texts, supportUrl=SUPPORT_URL, marketingUrl=REPO)
+        attrs = dict(texts, supportUrl=SUPPORT_URL, marketingUrl=SITE_URL)
         if locale in locs:
             must("PATCH", f"/v1/appStoreVersionLocalizations/{locs[locale]}", body={"data": {
                 "type": "appStoreVersionLocalizations", "id": locs[locale], "attributes": attrs}})
