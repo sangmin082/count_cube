@@ -301,6 +301,17 @@ def find_version(app_id, version_string):
                     in ("WAITING_FOR_REVIEW", "IN_REVIEW", "READY_FOR_REVIEW")), None)
     if waiting:
         return waiting["id"], False
+    live = next((v for v in versions if v["attributes"]["versionString"] == version_string), None)
+    if live:
+        # 같은 버전이 이미 출시되어 있다. 출시된 버전에서 바꿀 수 있는 것만 시도한다
+        for loc in must("GET", f"/v1/appStoreVersions/{live['id']}/appStoreVersionLocalizations", {"limit": 50})["data"]:
+            res = soft(f"마케팅 URL({loc['attributes']['locale']})", "PATCH",
+                       f"/v1/appStoreVersionLocalizations/{loc['id']}", body={"data": {
+                           "type": "appStoreVersionLocalizations", "id": loc["id"],
+                           "attributes": {"marketingUrl": SITE_URL}}})
+            if res is not None:
+                print("마케팅 URL을 바꿨습니다:", loc["attributes"]["locale"])
+        return live["id"], False
     made = must("POST", "/v1/appStoreVersions", body={"data": {
         "type": "appStoreVersions",
         "attributes": {"platform": "IOS", "versionString": version_string},
@@ -581,7 +592,7 @@ def main():
 
     version_id, editable = find_version(app_id, args.version)
     if not editable:
-        print("이미 심사 중인 버전이 있습니다. 바꾸지 않습니다.")
+        print("심사 중이거나 출시된 버전입니다. 더 바꾸지 않습니다.")
         found = must("GET", f"/v1/apps/{app_id}/inAppPurchasesV2", {"limit": 50})["data"]
         for iap in found:
             print("인앱결제", iap["attributes"].get("productId"), iap["attributes"].get("state"))
