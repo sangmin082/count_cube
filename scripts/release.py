@@ -564,9 +564,29 @@ def purchase(app_id, product_id, shots_dir, submit):
 
 
 def open_submission(app_id, version_id):
-    """심사 묶음을 만들고 버전을 넣는다(아직 내지는 않는다)."""
+    """심사 묶음을 만들고 버전을 넣는다(아직 내지는 않는다).
+
+    웹에서 인앱결제만 담은 초안이 따로 있으면, 버전만 담은 묶음을 취소하고 버전을 그 초안으로 옮긴다.
+    첫 인앱결제는 버전과 같은 묶음으로 내야 하는데, API로는 묶음에 인앱결제를 넣을 수 없기 때문이다.
+    """
     found = must("GET", "/v1/reviewSubmissions", {"filter[app]": app_id, "filter[platform]": "IOS",
                                                   "filter[state]": "READY_FOR_REVIEW,UNRESOLVED_ISSUES"})["data"]
+    with_version, others = [], []
+    for sub in found:
+        items = must("GET", f"/v1/reviewSubmissions/{sub['id']}/items",
+                     {"limit": 50, "include": "appStoreVersion"})["data"]
+        kinds = [k for i in items for k, v in (i.get("relationships") or {}).items() if (v.get("data") or None)]
+        print("심사 묶음", sub["id"][:8], sub["attributes"].get("state"), "항목", len(items), kinds)
+        (with_version if "appStoreVersion" in kinds else others).append((sub, items))
+    if with_version and any(items for _, items in others):
+        for sub, _ in with_version:
+            must("PATCH", f"/v1/reviewSubmissions/{sub['id']}", body={"data": {
+                "type": "reviewSubmissions", "id": sub["id"], "attributes": {"canceled": True}}})
+            print("버전만 담은 묶음을 취소했습니다:", sub["id"][:8])
+        found = [sub for sub, items in others if items]
+        time.sleep(5)
+    elif with_version:
+        found = [with_version[0][0]]
     if found:
         submission = found[0]["id"]
     else:
