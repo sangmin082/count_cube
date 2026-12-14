@@ -579,10 +579,10 @@ def open_submission(app_id, version_id):
         print("심사 묶음", sub["id"][:8], sub["attributes"].get("state"), "항목", len(items), kinds)
         (with_version if "appStoreVersion" in kinds else others).append((sub, items))
     if with_version and any(items for _, items in others):
-        for sub, _ in with_version:
-            must("PATCH", f"/v1/reviewSubmissions/{sub['id']}", body={"data": {
-                "type": "reviewSubmissions", "id": sub["id"], "attributes": {"canceled": True}}})
-            print("버전만 담은 묶음을 취소했습니다:", sub["id"][:8])
+        for sub, items in with_version:
+            for item in items:
+                must("DELETE", f"/v1/reviewSubmissionItems/{item['id']}")
+            print("버전을 기존 묶음에서 뺐습니다:", sub["id"][:8])
         found = [sub for sub, items in others if items]
         time.sleep(5)
     elif with_version:
@@ -593,8 +593,9 @@ def open_submission(app_id, version_id):
         submission = must("POST", "/v1/reviewSubmissions", body={"data": {
             "type": "reviewSubmissions", "attributes": {"platform": "IOS"},
             "relationships": {"app": rel("apps", app_id)}}})["data"]["id"]
-    items = must("GET", f"/v1/reviewSubmissions/{submission}/items", {"limit": 50})["data"]
-    if not items:
+    items = must("GET", f"/v1/reviewSubmissions/{submission}/items",
+                 {"limit": 50, "include": "appStoreVersion"})["data"]
+    if not any((i.get("relationships") or {}).get("appStoreVersion", {}).get("data") for i in items):
         status, res = api("POST", "/v1/reviewSubmissionItems", body={"data": {
             "type": "reviewSubmissionItems",
             "relationships": {"reviewSubmission": rel("reviewSubmissions", submission),
