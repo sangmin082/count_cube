@@ -613,8 +613,13 @@ def add_purchase_item(app_id, submission, product_id):
     if not found:
         return False
     iap = found[0]["id"]
-    items = must("GET", f"/v1/reviewSubmissions/{submission}/items", {"limit": 50})["data"]
-    print("심사 묶음 항목:", [list((i.get("relationships") or {}).keys()) for i in items])
+    items = must("GET", f"/v1/reviewSubmissions/{submission}/items",
+                 {"limit": 50, "include": "appStoreVersion"})["data"]
+    others = [i for i in items if not (i.get("relationships") or {}).get("appStoreVersion", {}).get("data")]
+    print("심사 묶음 항목:", len(items), "버전이 아닌 항목:", len(others))
+    if others:
+        # 웹에서 넣은 인앱결제가 이미 묶음에 있다
+        return True
     for name, kind in (("inAppPurchaseV2", "inAppPurchases"), ("inAppPurchase", "inAppPurchases")):
         status, res = api("POST", "/v1/reviewSubmissionItems", body={"data": {
             "type": "reviewSubmissionItems",
