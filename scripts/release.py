@@ -409,6 +409,8 @@ def attach_build(app_id, version_id, version_string):
                                         "sort": "-uploadedDate", "limit": 10})["data"]
     build = next((b for b in builds if b["attributes"]["processingState"] == "VALID"
                   and not b["attributes"].get("expired")), None)
+    for b in builds:
+        print("빌드", b["attributes"]["version"], b["attributes"]["processingState"], b["attributes"].get("uploadedDate"))
     if build is None:
         sys.exit("::error::심사에 낼 수 있는 빌드가 없습니다. TestFlight 워크플로를 먼저 실행하세요.")
     if build["attributes"].get("usesNonExemptEncryption") is None:
