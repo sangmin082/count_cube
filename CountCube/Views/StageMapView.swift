@@ -28,7 +28,9 @@ struct StageMapView: View {
                 }
                 .defaultScrollAnchor(.bottom)
                 .onAppear {
-                    DispatchQueue.main.async {
+                    proxy.scrollTo(store.progress.current, anchor: .center)
+                    // 처음 그릴 때 자리가 덜 잡혀 있으면 한 번 더
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
                         proxy.scrollTo(store.progress.current, anchor: .center)
                     }
                 }
@@ -143,13 +145,20 @@ private struct RegionBand: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             ground
+            // .position은 틀을 지역 전체로 키워 스크롤 기준이 어긋난다. 정렬선으로 자리만 옮긴다
             ForEach(Array(region.stages), id: \.self) { number in
+                let p = point(number)
                 StageNode(number: number, region: region, progress: progress)
-                    .position(point(number))
+                    .frame(width: StageNode.size.width, height: StageNode.size.height)
+                    .alignmentGuide(.leading) { _ in -(p.x - StageNode.size.width / 2) }
+                    .alignmentGuide(.top) { _ in -(p.y - StageNode.size.height / 2) }
                     .id(number)
             }
             sign
-                .position(signPoint)
+                .fixedSize()
+                .frame(width: 160, height: 60)
+                .alignmentGuide(.leading) { _ in -(signPoint.x - 80) }
+                .alignmentGuide(.top) { _ in -(signPoint.y - 30) }
         }
         .frame(width: width, height: height)
         .clipped()
@@ -275,6 +284,8 @@ private struct RegionBand: View {
 // MARK: - 스테이지 하나
 
 private struct StageNode: View {
+    static let size = CGSize(width: 80, height: 84)
+
     let number: Int
     let region: Region
     let progress: StageProgress
@@ -316,7 +327,7 @@ private struct StageNode: View {
                 StarRow(count: stars, size: 11)
                     .opacity(progress.isCleared(number) ? 1 : 0)
             }
-            .frame(width: 80, height: 84)
+            .frame(width: StageNode.size.width, height: StageNode.size.height)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
