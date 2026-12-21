@@ -6,6 +6,7 @@ struct HomeView: View {
     @AppStorage("tutorialSeen") private var tutorialSeen = false
     @State private var showTutorial = false
     @ObservedObject private var store = Store.shared
+    @ObservedObject private var stages = StageStore.shared
     /// 게임에서 돌아오면 기록을 다시 읽는다
     @State private var statsTick = 0
 
@@ -19,7 +20,7 @@ struct HomeView: View {
 
                 VStack(alignment: .leading, spacing: 0) {
                     wordmark
-                        .padding(.top, 40)
+                        .padding(.top, 28)
 
                     Spacer()
 
@@ -64,7 +65,7 @@ struct HomeView: View {
     private var wordmark: some View {
         VStack(alignment: .leading, spacing: 14) {
             CubeStackView(puzzle: HomeView.emblem)
-                .frame(width: 120, height: 110)
+                .frame(width: 100, height: 92)
                 .accessibilityHidden(true)
 
             Text("큐브 세기")
@@ -84,6 +85,12 @@ struct HomeView: View {
 
     private var menu: some View {
         VStack(alignment: .leading, spacing: 0) {
+            NavigationLink {
+                StageMapView()
+            } label: {
+                rowLabel(title: "큐브 나라 탐험", detail: adventureDetail)
+            }
+            .accessibilityIdentifier("adventure")
             Button {
                 showTutorial = true
             } label: {
@@ -174,6 +181,16 @@ struct HomeView: View {
             Spacer()
         }
         .disabled(store.isBusy)
+    }
+
+    private var adventureDetail: LocalizedStringKey {
+        let stage = stages.progress.current
+        let stars = stages.progress.totalStars
+        if stars == 0 {
+            let total = Stage.count
+            return "\(total)개 스테이지로 출발"
+        }
+        return "스테이지 \(stage) · 별 \(stars)개"
     }
 
     private var soloDetail: LocalizedStringKey {

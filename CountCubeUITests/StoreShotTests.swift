@@ -37,6 +37,16 @@ final class StoreShotTests: XCTestCase {
         launch(language)
         Thread.sleep(forTimeInterval: 3)
 
+        // 0. 탐험 지도 (세 번째 지역까지 온 모습)
+        app.terminate()
+        app.launchArguments += ["-stagesCleared", "47"]
+        app.launch()
+        XCTAssertTrue(app.buttons["adventure"].waitForExistence(timeout: 10))
+        app.buttons["adventure"].tap()
+        XCTAssertTrue(app.buttons["stage-48"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 2)
+        shot("store-0-map")
+
         // 1. 어려움 문제와 결과
         launch(language)
         app.buttons["level-hard"].tap()

@@ -181,6 +181,56 @@ STRINGS = {
         "The puzzle is revealed as soon as you start and the clock runs. A wrong answer doesn't stop you from trying again, and your best time is kept for each difficulty.",
     "틀려도 바로 다시 낼 수 있습니다 · 함께 하기는 방을 만든 사람의 난이도를 따릅니다":
         "Wrong answers don't lock you out · online games use the room creator's difficulty",
+    "%lld개 스테이지로 출발":
+        "%lld stages to explore",
+    "구름 섬":
+        "Cloud Isles",
+    "기록 갱신":
+        "IMPROVED",
+    "다시":
+        "Retry",
+    "도전 가능":
+        "Open",
+    "모든 스테이지를 지나면 큐브 성의 꼭대기":
+        "Clear every stage to reach the top of Cube Castle",
+    "모래 사막":
+        "Sand Desert",
+    "버섯 숲":
+        "Mushroom Forest",
+    "별 %lld개":
+        "%lld stars",
+    "별 셋: 틀리지 않고 힌트 없이 %@초 안에":
+        "3 stars: no mistakes, no hint, within %@s",
+    "별빛 신전":
+        "Starlight Temple",
+    "수정 동굴":
+        "Crystal Cave",
+    "스테이지 %lld":
+        "Stage %lld",
+    "스테이지 %lld · 별 %lld개":
+        "Stage %lld · %lld stars",
+    "얼음 산":
+        "Ice Mountain",
+    "용암 화산":
+        "Lava Volcano",
+    "이 지역을 모두 지났습니다. 다음 지역이 열렸어요!":
+        "Region complete. The next region is open!",
+    "잠김":
+        "Locked",
+    "지도":
+        "Map",
+    "초원 마을":
+        "Meadow Village",
+    "출발":
+        "Start",
+    "큐브 나라 탐험":
+        "Cube Land Quest",
+    "큐브 나라를 모두 탐험했습니다!":
+        "You've explored all of Cube Land!",
+    "큐브 성":
+        "Cube Castle",
+    "호숫가":
+        "Lakeside",
 }
 
 

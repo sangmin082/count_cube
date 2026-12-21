@@ -113,4 +113,37 @@ final class PlaythroughTests: XCTestCase {
         XCTAssertTrue(app.buttons["hint"].waitForExistence(timeout: 3), "새 판에서 힌트가 돌아오지 않음")
         _ = revealedAnswer()
     }
+
+    /// 큐브 나라 탐험: 첫 스테이지를 깨면 별을 받고 다음 스테이지가 열린다
+    func testAdventure() {
+        XCTAssertTrue(app.buttons["adventure"].waitForExistence(timeout: 5))
+        app.buttons["adventure"].tap()
+        let first = app.buttons["stage-1"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["stage-2"].isEnabled, "깨기 전에 다음 스테이지가 열려 있음")
+        shot("09-map-start")
+
+        first.tap()
+        XCTAssertEqual(element("gameTitle").label, "스테이지 1")
+        let answer = revealedAnswer()
+        XCTAssertLessThanOrEqual(answer, 4, "첫 스테이지는 아주 쉬워야 한다")
+        enter(answer)
+        XCTAssertTrue(element("result").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("stars").label.contains("별"))
+        shot("10-stage-clear")
+
+        // 다음 스테이지로 바로 넘어간다
+        app.buttons["next"].tap()
+        XCTAssertTrue(element("entry").waitForExistence(timeout: 3))
+        XCTAssertEqual(element("gameTitle").label, "스테이지 2")
+        enter(revealedAnswer())
+        XCTAssertTrue(element("result").waitForExistence(timeout: 5))
+
+        // 지도로 돌아오면 3번이 열려 있다
+        app.buttons["map"].tap()
+        XCTAssertTrue(app.buttons["stage-3"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["stage-3"].isEnabled)
+        XCTAssertFalse(app.buttons["stage-4"].isEnabled)
+        shot("11-map-progress")
+    }
 }

@@ -13,6 +13,11 @@ struct GameScreen: View {
         _model = StateObject(wrappedValue: GameModel(mode: .solo, level: level))
     }
 
+    /// 큐브 나라 탐험의 스테이지 하나
+    init(stage: Stage) {
+        _model = StateObject(wrappedValue: GameModel(mode: .stage, level: .easy, stage: stage))
+    }
+
     /// 함께 하기: 로비가 연결을 쥔 채로 만든 모델을 넘겨준다
     init(model: GameModel) {
         _model = StateObject(wrappedValue: model)
@@ -54,7 +59,10 @@ struct GameScreen: View {
 
     // MARK: - 머리글
 
-    private var title: LocalizedStringKey { model.isOnline ? "함께 하기" : "혼자 하기" }
+    private var title: LocalizedStringKey {
+        if let stage = model.stage { return "스테이지 \(stage.number)" }
+        return model.isOnline ? "함께 하기" : "혼자 하기"
+    }
 
     private var topBar: some View {
         HStack {
@@ -70,7 +78,8 @@ struct GameScreen: View {
             VStack(spacing: 0) {
                 Text(title)
                     .font(.system(.headline, design: .serif))
-                Text(model.level.label)
+                    .accessibilityIdentifier("gameTitle")
+                Text(model.stage?.region.name ?? model.level.label)
                     .font(.caption2)
                     .foregroundStyle(Theme.inkSoft)
             }
@@ -245,7 +254,74 @@ struct GameScreen: View {
         }
     }
 
+    @ViewBuilder
     private var result: some View {
+        if let stage = model.stage {
+            stageResult(stage)
+        } else {
+            gameResult
+        }
+    }
+
+    /// 탐험: 받은 별과 다음 스테이지
+    private func stageResult(_ stage: Stage) -> some View {
+        VStack(spacing: 10) {
+            HStack(alignment: .center, spacing: 12) {
+                Text("정답!")
+                    .font(.system(size: 40, weight: .black, design: .serif))
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityIdentifier("result")
+                StarRow(count: model.stars, size: 26)
+                    .accessibilityElement()
+                    .accessibilityLabel(Text("별 \(model.stars)개"))
+                    .accessibilityIdentifier("stars")
+                if model.isNewBest {
+                    Text("기록 갱신")
+                        .font(.system(size: 12, weight: .heavy))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(Theme.accent))
+                }
+                Spacer()
+            }
+            Text(detail)
+                .font(.subheadline)
+                .foregroundStyle(Theme.inkSoft)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("detail")
+            Group {
+                if model.isFirstClear, stage.isLastInRegion {
+                    if stage.next == nil {
+                        Text("큐브 나라를 모두 탐험했습니다!")
+                    } else {
+                        Text("이 지역을 모두 지났습니다. 다음 지역이 열렸어요!")
+                    }
+                } else if model.stars < 3 {
+                    let seconds = Stage.parTime(cubes: model.puzzle.count).secondsText
+                    Text("별 셋: 틀리지 않고 힌트 없이 \(seconds)초 안에")
+                }
+            }
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(Theme.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            HStack(spacing: 8) {
+                Button("지도") { AdManager.shared.showInterstitialIfDue { dismiss() } }
+                    .buttonStyle(InkButtonStyle())
+                    .accessibilityIdentifier("map")
+                Button("다시") { AdManager.shared.showInterstitialIfDue { model.retryStage() } }
+                    .buttonStyle(InkButtonStyle())
+                    .accessibilityIdentifier("retry")
+                Button("다음") { AdManager.shared.showInterstitialIfDue { model.nextStage() } }
+                    .buttonStyle(InkButtonStyle(filled: true))
+                    .disabled(stage.next == nil)
+                    .accessibilityIdentifier("next")
+            }
+        }
+    }
+
+    private var gameResult: some View {
         VStack(spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(headline)

@@ -115,24 +115,38 @@ public struct Puzzle: Equatable, Sendable {
     /// 난이도에 맞는 문제 하나. 뒤가 높고 앞이 낮은 더미에 들쭉날쭉함을 섞고,
     /// 그림만으로 답이 정해지는 것만 고른다.
     public static func generate<G: RandomNumberGenerator>(level: Level, using rng: inout G) -> Puzzle {
-        let n = level.gridSize, top = level.maxHeight
-        for _ in 0..<2000 {
+        generate(size: level.gridSize, maxHeight: level.maxHeight, cubes: level.cubeRange, using: &rng)
+    }
+
+    /// 바닥 size×size, 한 칸 높이 maxHeight 이하, 큐브 수가 cubes 안에 드는 문제 하나
+    public static func generate<G: RandomNumberGenerator>(
+        size n: Int, maxHeight top: Int, cubes: ClosedRange<Int>, using rng: inout G
+    ) -> Puzzle {
+        if let puzzle = attempt(size: n, maxHeight: top, cubes: cubes, tries: 4000, using: &rng) { return puzzle }
+        // 여기까지 올 일은 거의 없다. 반듯한 계단은 언제나 읽을 수 있다.
+        return Puzzle(size: n, heights: (0..<n * n).map { max(1, top - $0 % n - $0 / n) })!
+    }
+
+    /// 조건에 맞는 문제를 tries번 안에 찾지 못하면 nil
+    public static func attempt<G: RandomNumberGenerator>(
+        size n: Int, maxHeight top: Int, cubes: ClosedRange<Int>, tries: Int, using rng: inout G
+    ) -> Puzzle? {
+        for _ in 0..<tries {
             let tilt = Double.random(in: 0.35...1.1, using: &rng)
             let noise = Double.random(in: 0.8...1.8, using: &rng)
             var heights = [Int](repeating: 0, count: n * n)
             for y in 0..<n {
                 for x in 0..<n {
-                    let depth = Double(x + y) / Double(2 * (n - 1))
+                    let depth = n > 1 ? Double(x + y) / Double(2 * (n - 1)) : 0
                     let base = Double(top) * (1 - tilt * depth)
                     let value = (base + Double.random(in: -noise...noise, using: &rng)).rounded()
                     heights[y * n + x] = min(top, max(0, Int(value)))
                 }
             }
             let puzzle = Puzzle(size: n, heights: heights)!
-            if level.cubeRange.contains(puzzle.count), puzzle.isReadable { return puzzle }
+            if cubes.contains(puzzle.count), puzzle.isReadable { return puzzle }
         }
-        // 여기까지 올 일은 거의 없다. 반듯한 계단은 언제나 읽을 수 있다.
-        return Puzzle(size: n, heights: (0..<n * n).map { max(1, top - $0 % n - $0 / n) })!
+        return nil
     }
 
     public static func generate(level: Level) -> Puzzle {

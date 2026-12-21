@@ -5,6 +5,8 @@ enum GameMode: Equatable {
     case solo
     /// 방코드로 만난 상대와 같은 문제 풀기. 방장이 문제를 낸다
     case online(isHost: Bool)
+    /// 큐브 나라 탐험: 정해진 문제를 풀고 별을 받는다
+    case stage
 }
 
 /// 한 판의 진행: (문제 기다리기 →) 문제 공개 → 답 입력(틀려도 바로 다시 낼 수 있다) → 결과
@@ -34,6 +36,13 @@ final class GameModel: ObservableObject {
     /// 이번 판에 힌트를 썼다 (혼자 하기에서만, 한 판에 한 번). 힌트를 쓴 판은 최고 기록에 넣지 않는다
     @Published private(set) var hintUsed = false
 
+    // 탐험
+    @Published private(set) var stage: Stage?
+    /// 이번 판에 받은 별
+    @Published private(set) var stars = 0
+    /// 이번에 처음 깼다
+    @Published private(set) var isFirstClear = false
+
     // 함께 하기
     @Published private(set) var rivalTime: Double?
     @Published private(set) var rivalWrong = 0
@@ -51,10 +60,11 @@ final class GameModel: ObservableObject {
     /// 시계를 멈춘 때 (힌트 광고를 보는 동안)
     private var pausedAt: Date?
 
-    init(mode: GameMode, level: Level, client: RoomClient? = nil) {
+    init(mode: GameMode, level: Level, client: RoomClient? = nil, stage: Stage? = nil) {
         self.mode = mode
         self.level = level
         self.client = client
+        self.stage = stage
         if mode != .online(isHost: false) {
             startRound()
         }
@@ -64,7 +74,8 @@ final class GameModel: ObservableObject {
 
     // MARK: - 화면에 보여 줄 값
 
-    var isOnline: Bool { mode != .solo }
+    var isOnline: Bool { if case .online = mode { true } else { false } }
+    var isStage: Bool { mode == .stage }
     private var isHost: Bool { mode == .online(isHost: true) }
 
     var canType: Bool { phase == .playing && pausedAt == nil }
@@ -82,6 +93,10 @@ final class GameModel: ObservableObject {
 
     /// 새 문제를 내고 바로 공개한다 (혼자 하기, 또는 방장)
     private func startRound() {
+        if let stage {
+            begin(stage.puzzle)
+            return
+        }
         let puzzle = Puzzle.generate(level: level)
         client?.sendStart(puzzle: puzzle, level: level)
         begin(puzzle)
@@ -98,6 +113,8 @@ final class GameModel: ObservableObject {
         playerTime = nil
         isNewBest = false
         hintUsed = false
+        stars = 0
+        isFirstClear = false
         pausedAt = nil
         rivalTime = nil
         rivalWrong = 0
@@ -172,10 +189,30 @@ final class GameModel: ObservableObject {
             outcome = Duel.outcome(mine: playerTime, theirs: rivalTime, iAmHost: isHost)
             myWins = scoreBefore.mine + (outcome == .win ? 1 : 0)
             rivalWins = scoreBefore.rival + (outcome == .lose ? 1 : 0)
+        } else if let stage, let playerTime {
+            stars = Stage.stars(cubes: puzzle.count, time: playerTime, wrong: wrongCount, hintUsed: hintUsed)
+            let wasCleared = StageStore.shared.progress.isCleared(stage.number)
+            isNewBest = StageStore.shared.record(stage.number, stars: stars) && wasCleared
+            isFirstClear = !wasCleared
         } else if let playerTime, !hintUsed {
             isNewBest = Stats.addSolo(time: playerTime, level: level)
         }
         if outcome == .lose { Haptics.failure() } else { Haptics.success() }
+    }
+
+    // MARK: - 탐험
+
+    /// 같은 스테이지를 다시
+    func retryStage() {
+        guard isStage, phase == .finished else { return }
+        startRound()
+    }
+
+    /// 다음 스테이지로
+    func nextStage() {
+        guard isStage, phase == .finished, let next = stage?.next else { return }
+        stage = next
+        startRound()
     }
 
     // MARK: - 한 판 더

@@ -8,6 +8,11 @@
 ## 게임 규칙
 
 - 문제가 공개되면 큐브의 개수를 세어 숫자판(단말기)으로 입력한다. 정답 여부는 바로 알려 준다.
+- **큐브 나라 탐험**: 지도를 따라 아래에서 위로 올라가는 200개 스테이지. 지역 열 곳(초원 마을 → 모래 사막 → 버섯 숲 →
+  호숫가 → 얼음 산 → 수정 동굴 → 용암 화산 → 구름 섬 → 별빛 신전 → 큐브 성)을 스무 스테이지씩 지난다.
+  처음엔 2×2에 큐브 서너 개라 보자마자 풀리고, 큐브 수가 한 판에 많아야 두 개씩, 아주 천천히 늘어 마지막엔 6×6에 75개쯤이 된다.
+  스테이지를 깨면 다음 스테이지가 열린다. 별 셋은 틀리지 않고 힌트 없이 기준 시간(2.5초 + 큐브당 0.4초) 안,
+  별 둘은 한 번까지 틀리고 기준의 두 배 안, 나머지는 별 하나. 문제는 스테이지마다 정해져 있어 누구나 같다.
 - **혼자 하기**: 맞힐 때까지 걸린 시간을 잰다. 난이도별 최고 기록이 남는다.
 - **함께 하기**: 방코드로 만난 두 사람에게 같은 문제가 동시에 공개되고, **먼저 맞힌 사람이 이긴다.**
 - 틀려도 바로 다시 답을 낼 수 있다(오답 잠금 없음).
@@ -26,8 +31,10 @@
 CountCube/
   App/      CountCubeApp.swift
   Engine/   Puzzle.swift(큐브 더미·가려짐 판정·문제 만들기) Match.swift(규칙 상수·대결 승패·받은 문제 검증)
+            Stage.swift(탐험 스테이지·지역·별·진행)
   Online/   RoomClient(WebSocket 클라이언트) OnlineConfig(서버 주소·게임 이름)
   Views/    HomeView / TutorialView / GameScreen + GameModel / OnlineScreen / CubeStackView(등각 투영 그림)
+            / StageMapView(탐험 지도) / StageStore(탐험 진행 저장, 지역 빛깔)
             / Keypad / Theme / Haptics / Stats / AdManager(광고) / Store(광고 제거 결제)
 Tests/CountCubeCoreTests/   엔진 단위 테스트 (Package.swift)
 CountCubeUITests/           시뮬레이터에서 눌러 보는 테스트 + 스크린샷
