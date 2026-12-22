@@ -40,6 +40,11 @@ VERSION = {
 
 큐브 세기는 큐브 더미를 보고 개수를 맞히는 두뇌 게임입니다. 보이는 큐브만 세면 틀립니다. 뒤에 가려진 큐브와 아래에 깔린 큐브까지 머릿속으로 그려 가며 세어야 합니다.
 
+■ 큐브 나라 탐험
+· 초원 마을부터 큐브 성까지, 10개 지역 200개 스테이지를 지도를 따라 올라갑니다
+· 누구나 풀 수 있는 아주 작은 더미로 시작해 아주 천천히 어려워집니다
+· 빠르고 정확하게 풀면 스테이지마다 별을 최대 3개 받습니다
+
 ■ 혼자 하기
 · 쉬움(3×3), 보통(4×4), 어려움(5×5) 세 가지 난이도
 · 문제가 나오는 순간부터 시간을 재고, 난이도마다 최고 기록을 남깁니다
@@ -53,7 +58,7 @@ VERSION = {
 ■ 튜토리얼
 · 가려진 큐브를 세는 요령을 직접 풀어 보며 익힙니다
 
-문제는 매번 새로 만들어지므로 같은 문제가 다시 나오지 않습니다.
+혼자 하기와 함께 하기 문제는 매번 새로 만들어지므로 같은 문제가 다시 나오지 않습니다.
 
 앱에는 광고가 나오며, "광고 제거"를 한 번 구매하면 배너와 전면 광고가 사라집니다.""",
         "keywords": "큐브,세기,블록,퍼즐,두뇌,공간지각,쌓기,개수,대결,방코드,집중력,암산,입체,도형,미니게임",
@@ -64,6 +69,11 @@ VERSION = {
         "description": """How many cubes are in the pile?
 
 Cube Count is a brain game where you look at a stack of cubes and enter how many there are. Counting only what you can see gets it wrong: you have to picture the cubes hidden behind and underneath.
+
+CUBE LAND QUEST
+· Climb a map of 200 stages through 10 lands, from the Meadow to the Cube Castle
+· It starts with tiny piles anyone can solve and gets harder very slowly
+· Earn up to three stars per stage for speed and accuracy
 
 SOLO
 · Three levels: Easy (3×3), Normal (4×4) and Hard (5×5)
@@ -78,7 +88,7 @@ PLAY TOGETHER
 TUTORIAL
 · Learn how to count hidden cubes by solving a pile yourself
 
-Every puzzle is generated fresh, so you never see the same one twice.
+Solo and Play Together puzzles are generated fresh, so you never see the same one twice.
 
 The app shows ads. A one-time "Remove Ads" purchase turns off banner and full-screen ads.""",
         "keywords": "cube,count,block,puzzle,brain,spatial,stack,3d,math,logic,duel,multiplayer,focus,isometric",
@@ -93,9 +103,11 @@ REVIEW_NOTES = """No sign-in is needed. The app has no accounts and no user-gene
 Cube Count is a casual brain game for a general audience. The player sees an isometric pile of cubes and enters how many cubes there are, including the ones hidden behind and underneath. It trains spatial reasoning and mental counting, and gives players a quick puzzle to play alone or against a friend.
 
 2. HOW TO USE THE MAIN FEATURES
-- Tutorial: tap "튜토리얼 / Tutorial" on the home screen (4 pages, with one practice pile).
-- Solo: choose Easy, Normal or Hard under "혼자 하기 / Solo", then tap it. Count the cubes, type the number on the keypad and tap Enter. A wrong answer can be retried right away. The Hint button shows the heights of the back columns after a rewarded ad.
-- Play Together: needs two devices. On one, tap "함께 하기 / Play Online" and create a room. On the other, enter the room code. Both get the same puzzle and the first correct answer wins. The first connection may take up to a minute while the relay server wakes up.
+The app has four tabs at the bottom: Quest, Solo, Play Together and More.
+- Cube Land Quest: the first tab ("탐험 / Quest") shows a map. Tap the stage with the explorer to play it. Clearing a stage gives 1 to 3 stars and unlocks the next one.
+- Tutorial: open the "더보기 / More" tab and tap "튜토리얼 / Tutorial" (4 pages, with one practice pile).
+- Solo: open the "혼자 하기 / Solo" tab, choose Easy, Normal or Hard and tap Start. Count the cubes, type the number on the keypad and tap Enter. A wrong answer can be retried right away. The Hint button shows the heights of the back columns after a rewarded ad.
+- Play Together: needs two devices. On one, open the "함께 하기 / Play Together" tab, tap Play and create a room. On the other, enter the room code. Both get the same puzzle and the first correct answer wins. The first connection may take up to a minute while the relay server wakes up.
 - No login credentials or sample files are required.
 
 3. EXTERNAL SERVICES
@@ -111,7 +123,7 @@ The app works the same in every region. It is localized in Korean and English.
 None. The app is not in a regulated industry and contains no third-party protected material. All puzzles are generated on the device and all artwork is our own.
 
 6. IN-APP PURCHASE
-One non-consumable: "광고 제거 / Remove Ads" (com.countcube.game.removeads). It permanently turns off all ads; hints then work without an ad. "Remove Ads" and "구매 복원 / Restore Purchase" are at the bottom of the home screen.
+One non-consumable: "광고 제거 / Remove Ads" (com.countcube.game.removeads). It permanently turns off all ads; hints then work without an ad. "Remove Ads" and "구매 복원 / Restore Purchase" are in the "더보기 / More" tab (the last tab at the bottom).
 
 The app does not use App Tracking Transparency.
 """
@@ -548,7 +560,7 @@ def purchase(app_id, product_id, shots_dir, submit):
     soft("인앱결제 심사 메모", "PATCH", f"/v2/inAppPurchases/{iap}", body={"data": {
         "type": "inAppPurchases", "id": iap,
         "attributes": {"reviewNote": "Non-consumable. Removes banner and interstitial ads. "
-                                     "The button is at the bottom of the home screen."}}})
+                                     "The button is in the More tab (the last tab at the bottom)."}}})
     time.sleep(5)
     state = must("GET", f"/v2/inAppPurchases/{iap}")["data"]["attributes"].get("state")
     print("인앱결제 상태:", state)
