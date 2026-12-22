@@ -37,6 +37,48 @@ STRINGS = {
         "Cube Count",
     "보이지 않는 큐브까지, 누구보다 먼저":
         "Every cube, even the hidden ones. Faster than anyone.",
+    "가려진 큐브까지 세는 법을 네 장으로":
+        "How to count hidden cubes, in four cards",
+    "같은 문제, 먼저 맞히는 사람이 승리":
+        "Same puzzle. First right answer wins.",
+    "기록":
+        "Records",
+    "기록, 도움말, 광고 제거":
+        "Records, help and Remove Ads",
+    "깬 스테이지":
+        "Stages cleared",
+    "난이도는 방을 만든 사람 기준":
+        "The host's level is used",
+    "난이도별 최고 기록":
+        "Best time by level",
+    "대결하기":
+        "Play",
+    "더보기":
+        "More",
+    "먼저 맞힌 사람이 이깁니다. 틀려도 바로 다시 낼 수 있어요":
+        "First correct answer wins. You can retry right after a miss.",
+    "문제가 나오면 바로 시계가 돕니다. 틀려도 바로 다시 낼 수 있어요":
+        "The clock starts as soon as the puzzle appears. You can retry right after a miss.",
+    "방을 만들어 코드를 보내거나, 받은 코드로 입장하세요":
+        "Create a room and share the code, or join with a friend's code.",
+    "방코드로 대결":
+        "Play with a room code",
+    "별":
+        "Stars",
+    "시작":
+        "Start",
+    "아직 기록이 없어요":
+        "No record yet",
+    "지금 스테이지":
+        "Current stage",
+    "친구가 코드를 넣으면 두 사람에게 같은 문제가 동시에 나옵니다":
+        "When your friend enters it, you both get the same puzzle at once.",
+    "탐험":
+        "Quest",
+    "한 번 구매하면 배너와 전면 광고가 사라지고 힌트를 광고 없이 씁니다":
+        "One purchase removes banner and full-screen ads, and hints no longer need an ad.",
+    "한 사람이 방을 만들고 코드를 친구에게 보냅니다":
+        "One player creates a room and sends the code to a friend.",
     "혼자서 시간 재기":
         "Solo, against the clock",
     "최고 기록 %@초":

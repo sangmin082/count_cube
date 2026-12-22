@@ -61,7 +61,10 @@ final class OnlinePlayTests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR", "-uiTest"]
         app.launch()
 
-        // 함께 하기의 난이도는 혼자 하기와 따로 고른다
+        // 함께 하기 탭의 난이도는 혼자 하기와 따로 고른다
+        let versusTab = app.tabBars.buttons.element(boundBy: 2)
+        XCTAssertTrue(versusTab.waitForExistence(timeout: 5))
+        versusTab.tap()
         XCTAssertTrue(app.buttons["online-level-easy"].waitForExistence(timeout: 5))
         app.buttons["online-level-easy"].tap()
         app.buttons["online"].tap()

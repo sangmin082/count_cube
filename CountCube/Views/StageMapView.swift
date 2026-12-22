@@ -5,6 +5,8 @@ import SwiftUI
 struct StageMapView: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var store = StageStore.shared
+    /// 탭으로 열 때는 뒤로 가기 대신 빈자리를 둔다
+    var showsBack = true
 
     /// 스테이지 사이의 세로 간격
     static let spacing: CGFloat = 96
@@ -38,7 +40,7 @@ struct StageMapView: View {
                 }
             }
         }
-        .ignoresSafeArea(edges: .bottom)
+        .ignoresSafeArea(edges: showsBack ? .bottom : [])
         .safeAreaInset(edge: .top, spacing: 0) { header }
         .background(Region.meadow.ground.0.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
@@ -48,14 +50,18 @@ struct StageMapView: View {
 
     private var header: some View {
         HStack {
-            Button {
-                dismiss()
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.system(.body, weight: .semibold))
-                    .frame(width: 44, height: 36)
+            if showsBack {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(.body, weight: .semibold))
+                        .frame(width: 44, height: 36)
+                }
+                .accessibilityLabel(Text("나가기"))
+            } else {
+                Color.clear.frame(width: 52, height: 36)
             }
-            .accessibilityLabel(Text("나가기"))
             Spacer()
             VStack(spacing: 0) {
                 Text("큐브 나라 탐험")

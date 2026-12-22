@@ -50,6 +50,7 @@ struct GameScreen: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+        .toolbar(.hidden, for: .tabBar)
         .sheet(isPresented: $showTutorial) { TutorialView() }
         .onReceive(clock) { _ in model.tick() }
         .onChange(of: model.phase) { _, phase in

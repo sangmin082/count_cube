@@ -45,8 +45,16 @@ final class PlaythroughTests: XCTestCase {
         app.buttons["key-submit"].tap()
     }
 
+    /// 맨 아래 탭: 0 탐험, 1 혼자 하기, 2 함께 하기, 3 더보기
+    private func openTab(_ index: Int) {
+        let tab = app.tabBars.buttons.element(boundBy: index)
+        XCTAssertTrue(tab.waitForExistence(timeout: 5))
+        tab.tap()
+    }
+
     /// 쉬움 난이도로 혼자 하기를 시작한다
     private func startSolo() {
+        openTab(1)
         XCTAssertTrue(app.buttons["level-easy"].waitForExistence(timeout: 5))
         app.buttons["level-easy"].tap()
         XCTAssertTrue(app.buttons["level-easy"].isSelected)
@@ -56,9 +64,15 @@ final class PlaythroughTests: XCTestCase {
     // MARK: - 시나리오
 
     func testHomeAndTutorial() {
+        openTab(1)
         XCTAssertTrue(app.staticTexts["큐브 세기"].waitForExistence(timeout: 5))
         shot("01-home")
-        XCTAssertTrue(app.buttons["removeAds"].exists, "광고 제거 버튼이 없음")
+        openTab(2)
+        XCTAssertTrue(app.buttons["online"].waitForExistence(timeout: 5))
+        shot("01b-versus")
+        openTab(3)
+        XCTAssertTrue(app.buttons["removeAds"].waitForExistence(timeout: 5), "광고 제거 버튼이 없음")
+        shot("01c-more")
         XCTAssertTrue(app.buttons["restore"].exists)
         app.buttons["tutorial"].tap()
         let title = element("tutorial-title")
@@ -81,7 +95,7 @@ final class PlaythroughTests: XCTestCase {
         app.buttons["tutorial-next"].tap()
         shot("06-tutorial-modes")
         app.buttons["tutorial-done"].tap()
-        XCTAssertTrue(app.buttons["solo"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["tutorial"].waitForExistence(timeout: 5))
     }
 
     /// 혼자 하기: 힌트를 쓰고, 틀려도 바로 다시 낼 수 있다
@@ -116,8 +130,7 @@ final class PlaythroughTests: XCTestCase {
 
     /// 큐브 나라 탐험: 첫 스테이지를 깨면 별을 받고 다음 스테이지가 열린다
     func testAdventure() {
-        XCTAssertTrue(app.buttons["adventure"].waitForExistence(timeout: 5))
-        app.buttons["adventure"].tap()
+        // 앱을 켜면 탐험 지도 탭부터 보인다
         let first = app.buttons["stage-1"]
         XCTAssertTrue(first.waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1)

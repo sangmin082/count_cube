@@ -28,6 +28,7 @@ struct OnlineScreen: View {
                 Haptics.success()
             }
         }
+        .toolbar(.hidden, for: .tabBar)
         .onDisappear {
             client.close()
         }

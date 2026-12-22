@@ -11,7 +11,14 @@ final class StoreShotTests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(\(language))",
                                "-AppleLocale", language == "ko" ? "ko_KR" : "en_US", "-uiTest"]
         app.launch()
-        XCTAssertTrue(app.buttons["solo"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10))
+    }
+
+    /// 맨 아래 탭: 0 탐험, 1 혼자 하기, 2 함께 하기, 3 더보기
+    private func openTab(_ index: Int) {
+        let tab = app.tabBars.buttons.element(boundBy: index)
+        XCTAssertTrue(tab.waitForExistence(timeout: 5))
+        tab.tap()
     }
 
     private func shot(_ name: String) {
@@ -41,14 +48,13 @@ final class StoreShotTests: XCTestCase {
         app.terminate()
         app.launchArguments += ["-stagesCleared", "47"]
         app.launch()
-        XCTAssertTrue(app.buttons["adventure"].waitForExistence(timeout: 10))
-        app.buttons["adventure"].tap()
-        XCTAssertTrue(app.buttons["stage-48"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["stage-48"].waitForExistence(timeout: 10))
         Thread.sleep(forTimeInterval: 2)
         shot("store-0-map")
 
         // 1. 어려움 문제와 결과
         launch(language)
+        openTab(1)
         app.buttons["level-hard"].tap()
         app.buttons["solo"].tap()
         let answer = Int(board().value as? String ?? "") ?? 0
@@ -61,6 +67,7 @@ final class StoreShotTests: XCTestCase {
 
         // 2. 힌트
         launch(language)
+        openTab(1)
         app.buttons["level-normal"].tap()
         app.buttons["solo"].tap()
         _ = board()
@@ -71,6 +78,7 @@ final class StoreShotTests: XCTestCase {
 
         // 3. 튜토리얼
         launch(language)
+        openTab(3)
         app.buttons["tutorial"].tap()
         XCTAssertTrue(app.buttons["tutorial-next"].waitForExistence(timeout: 5))
         app.buttons["tutorial-next"].tap()
@@ -79,13 +87,15 @@ final class StoreShotTests: XCTestCase {
 
         // 4. 함께 하기
         launch(language)
+        openTab(2)
         app.buttons["online"].tap()
         XCTAssertTrue(app.buttons["createRoom"].waitForExistence(timeout: 5))
         shot("store-5-online")
 
-        // 5. 홈 (인앱결제 심사용 스크린샷으로도 쓴다)
+        // 5. 더보기의 광고 제거 (인앱결제 심사용 스크린샷으로도 쓴다)
         launch(language)
-        app.buttons["level-easy"].tap()
+        openTab(3)
+        XCTAssertTrue(app.buttons["removeAds"].waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1)
         shot("store-6-home")
     }
