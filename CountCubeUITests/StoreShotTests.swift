@@ -11,12 +11,13 @@ final class StoreShotTests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(\(language))",
                                "-AppleLocale", language == "ko" ? "ko_KR" : "en_US", "-uiTest"]
         app.launch()
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["tab-quest"].waitForExistence(timeout: 10))
     }
 
     /// 맨 아래 탭: 0 탐험, 1 혼자 하기, 2 함께 하기, 3 더보기
     private func openTab(_ index: Int) {
-        let tab = app.tabBars.buttons.element(boundBy: index)
+        let ids = ["tab-quest", "tab-solo", "tab-versus", "tab-more"]
+        let tab = app.buttons[ids[index]]
         XCTAssertTrue(tab.waitForExistence(timeout: 5))
         tab.tap()
     }

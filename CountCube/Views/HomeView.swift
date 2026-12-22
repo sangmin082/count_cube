@@ -3,30 +3,21 @@ import SwiftUI
 /// 앱의 뿌리: 맨 아래 탭 넷 (탐험 지도, 혼자 하기, 함께 하기, 더보기)
 struct HomeView: View {
     @AppStorage("tutorialSeen") private var tutorialSeen = false
-    @State private var tab = Tab.quest
+    @State private var tab = HomeTab.quest
     @State private var showTutorial = false
     @ObservedObject private var store = Store.shared
 
-    enum Tab: Hashable { case quest, solo, versus, more }
-
     var body: some View {
+        // 탭 막대는 직접 그린 CubeTabBar를 쓴다 (시스템 탭 막대는 숨긴다)
         TabView(selection: $tab) {
-            NavigationStack { StageMapView(showsBack: false) }
-                .tabBarStyle()
-                .tabItem { Label("탐험", systemImage: "map.fill") }
-                .tag(Tab.quest)
-            NavigationStack { SoloTab() }
-                .tabBarStyle()
-                .tabItem { Label("혼자 하기", systemImage: "stopwatch.fill") }
-                .tag(Tab.solo)
-            NavigationStack { VersusTab() }
-                .tabBarStyle()
-                .tabItem { Label("함께 하기", systemImage: "person.2.fill") }
-                .tag(Tab.versus)
-            NavigationStack { MoreTab(showTutorial: $showTutorial) }
-                .tabBarStyle()
-                .tabItem { Label("더보기", systemImage: "ellipsis.circle.fill") }
-                .tag(Tab.more)
+            NavigationStack { StageMapView(showsBack: false).cubeTabBar($tab) }
+                .tag(HomeTab.quest)
+            NavigationStack { SoloTab().cubeTabBar($tab) }
+                .tag(HomeTab.solo)
+            NavigationStack { VersusTab().cubeTabBar($tab) }
+                .tag(HomeTab.versus)
+            NavigationStack { MoreTab(showTutorial: $showTutorial).cubeTabBar($tab) }
+                .tag(HomeTab.more)
         }
         .tint(Theme.accent)
         .sheet(isPresented: $showTutorial) { TutorialView() }
@@ -42,14 +33,6 @@ struct HomeView: View {
                 showTutorial = true
             }
         }
-    }
-}
-
-private extension View {
-    /// 탭 막대: 종이 바탕
-    func tabBarStyle() -> some View {
-        toolbarBackground(Theme.paper, for: .tabBar)
-            .toolbarBackground(.visible, for: .tabBar)
     }
 }
 

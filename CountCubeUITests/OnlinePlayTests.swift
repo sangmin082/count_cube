@@ -62,7 +62,7 @@ final class OnlinePlayTests: XCTestCase {
         app.launch()
 
         // 함께 하기 탭의 난이도는 혼자 하기와 따로 고른다
-        let versusTab = app.tabBars.buttons.element(boundBy: 2)
+        let versusTab = app.buttons["tab-versus"]
         XCTAssertTrue(versusTab.waitForExistence(timeout: 5))
         versusTab.tap()
         XCTAssertTrue(app.buttons["online-level-easy"].waitForExistence(timeout: 5))
