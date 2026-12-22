@@ -14,8 +14,9 @@ struct StageMapView: View {
             let width = geo.size.width
             ScrollViewReader { proxy in
                 ScrollView(.vertical, showsIndicators: false) {
-                    // 스테이지 한 줄이 스크롤 목록의 한 칸이다. 그래야 지금 스테이지로 정확히 스크롤된다
-                    LazyVStack(spacing: 0) {
+                    // 스테이지 한 줄이 스크롤 목록의 한 칸이다. 그래야 지금 스테이지로 정확히 스크롤된다.
+                    // Lazy로 두면 아래에서 시작해 위로 끌 때 줄이 그려지지 않고 바탕만 보여서 전부 그린다
+                    VStack(spacing: 0) {
                         summit(width: width)
                         ForEach(Array((1...Stage.count).reversed()), id: \.self) { number in
                             StageRow(stage: Stage(number)!, width: width, progress: store.progress)

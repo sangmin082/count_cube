@@ -125,6 +125,15 @@ final class PlaythroughTests: XCTestCase {
         XCTAssertTrue(first.isHittable, "지도가 첫 스테이지로 스크롤되지 않음")
         XCTAssertFalse(app.buttons["stage-2"].isEnabled, "깨기 전에 다음 스테이지가 열려 있음")
 
+        // 지도를 끌어 올라가도 스테이지가 그려져 있어야 한다 (바탕만 보이면 안 된다)
+        for _ in 0..<4 { app.swipeDown(velocity: .slow) }
+        let visible = (2...40).filter { app.buttons["stage-\($0)"].exists && app.buttons["stage-\($0)"].isHittable }
+        shot("09b-map-scrolled")
+        XCTAssertFalse(visible.isEmpty, "지도를 끌었더니 스테이지가 보이지 않음")
+        XCTAssertGreaterThan(visible.max() ?? 0, 8, "지도가 위로 올라가지 않음")
+        for _ in 0..<4 { app.swipeUp(velocity: .fast) }
+        XCTAssertTrue(first.waitForExistence(timeout: 3))
+
         first.tap()
         XCTAssertEqual(element("gameTitle").label, "스테이지 1")
         let answer = revealedAnswer()
