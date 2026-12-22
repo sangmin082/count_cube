@@ -96,7 +96,7 @@ private struct TabIcon: View {
         Canvas { context, size in
             let palette = isSelected
                 ? (Theme.cubeTop, Theme.cubeLeft, Theme.cubeRight, Theme.ink)
-                : (Theme.paper, Theme.floor, Theme.ink.opacity(0.14), Theme.inkSoft)
+                : (Theme.paper, Color(red: 0.89, green: 0.88, blue: 0.84), Color(red: 0.80, green: 0.79, blue: 0.75), Theme.inkSoft)
             let cx = size.width / 2
             switch tab {
             case .quest:
