@@ -8,20 +8,18 @@ struct StageMapView: View {
 
     /// 스테이지 사이의 세로 간격
     static let spacing: CGFloat = 96
-    /// 지역 하나의 높이. 위 지역의 첫 스테이지가 이 지역 마지막 스테이지에서 한 칸 위에 오도록 맞춘다
-    static let bandHeight = spacing * CGFloat(Stage.perRegion)
-    /// 지역 맨 아래에서 첫 스테이지까지
-    static let bottomInset: CGFloat = 60
 
     var body: some View {
         GeometryReader { geo in
             let width = geo.size.width
             ScrollViewReader { proxy in
                 ScrollView(.vertical, showsIndicators: false) {
-                    VStack(spacing: 0) {
+                    // 스테이지 한 줄이 스크롤 목록의 한 칸이다. 그래야 지금 스테이지로 정확히 스크롤된다
+                    LazyVStack(spacing: 0) {
                         summit(width: width)
-                        ForEach(Region.allCases.reversed(), id: \.self) { region in
-                            RegionBand(region: region, width: width, progress: store.progress)
+                        ForEach(Array((1...Stage.count).reversed()), id: \.self) { number in
+                            StageRow(stage: Stage(number)!, width: width, progress: store.progress)
+                                .id(number)
                         }
                         start(width: width)
                     }
@@ -121,54 +119,42 @@ struct StageMapView: View {
     }
 }
 
-// MARK: - 지역 한 칸
+// MARK: - 지도 한 줄
 
-/// 지역 하나: 땅, 길, 소품을 그리고 그 위에 스테이지 스무 개를 놓는다
-private struct RegionBand: View {
-    let region: Region
+/// 스테이지 하나가 놓인 지도 한 줄: 땅, 길, 소품, 지역 입구의 팻말
+private struct StageRow: View {
+    let stage: Stage
     let width: CGFloat
     let progress: StageProgress
 
-    private var height: CGFloat { StageMapView.bandHeight }
+    private var region: Region { stage.region }
+    private var height: CGFloat { StageMapView.spacing }
 
-    /// 이 지역 좌표에서 스테이지 자리. 다른 지역의 스테이지도 이어지는 길을 그리려고 계산한다
-    private func point(_ number: Int) -> CGPoint {
-        let index = number - 1
-        let band = index / Stage.perRegion
-        let k = index % Stage.perRegion
-        let y = height - StageMapView.bottomInset - CGFloat(k) * StageMapView.spacing
-            - CGFloat(band - region.rawValue) * height
-        let x = width / 2 + CGFloat(sin(Double(index) * 0.75)) * width * 0.26
-        return CGPoint(x: x, y: y)
+    /// 스테이지 자리의 가로 위치
+    private func x(_ number: Int) -> CGFloat {
+        width / 2 + CGFloat(sin(Double(number - 1) * 0.75)) * width * 0.26
     }
+
+    /// 이 줄 좌표에서 스테이지 자리. 위아래 줄의 스테이지까지 이어지는 길을 그리려고 쓴다
+    private func point(_ number: Int) -> CGPoint {
+        CGPoint(x: x(number), y: height / 2 - CGFloat(number - stage.number) * height)
+    }
+
+    /// 길과 반대편
+    private var farSide: CGFloat { x(stage.number) > width / 2 ? -1 : 1 }
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
+        ZStack {
             ground
-            // .position은 틀을 지역 전체로 키워 스크롤 기준이 어긋난다. 정렬선으로 자리만 옮긴다
-            ForEach(Array(region.stages), id: \.self) { number in
-                let p = point(number)
-                StageNode(number: number, region: region, progress: progress)
-                    .frame(width: StageNode.size.width, height: StageNode.size.height)
-                    .alignmentGuide(.leading) { _ in -(p.x - StageNode.size.width / 2) }
-                    .alignmentGuide(.top) { _ in -(p.y - StageNode.size.height / 2) }
-                    .id(number)
+            StageNode(number: stage.number, region: region, progress: progress)
+                .frame(width: StageNode.size.width, height: StageNode.size.height)
+                .offset(x: x(stage.number) - width / 2)
+            if stage.numberInRegion == 1 {
+                sign
+                    .offset(x: farSide * width * 0.28)
             }
-            sign
-                .fixedSize()
-                .frame(width: 160, height: 60)
-                .alignmentGuide(.leading) { _ in -(signPoint.x - 80) }
-                .alignmentGuide(.top) { _ in -(signPoint.y - 30) }
         }
         .frame(width: width, height: height)
-        .clipped()
-    }
-
-    /// 지역 입구의 팻말: 첫 스테이지 반대편
-    private var signPoint: CGPoint {
-        let first = point(region.stages.lowerBound)
-        let x = first.x > width / 2 ? width * 0.24 : width * 0.76
-        return CGPoint(x: x, y: first.y - 6)
     }
 
     private var sign: some View {
@@ -185,6 +171,7 @@ private struct RegionBand: View {
             .font(.caption2.weight(.semibold))
             .foregroundStyle(Theme.inkSoft)
         }
+        .fixedSize()
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
         .background(
@@ -198,43 +185,40 @@ private struct RegionBand: View {
 
     private var ground: some View {
         Canvas { context, size in
-            // 땅: 아래에서 위로 빛깔이 바뀐다
+            // 땅: 지역 아래에서 위로 빛깔이 바뀐다. 이 줄은 그 가운데 한 조각이다
             let (bottom, top) = region.ground
+            let k = CGFloat(stage.numberInRegion - 1)
+            let regionBottom = height * (k + 1), regionTop = regionBottom - height * CGFloat(Stage.perRegion)
             context.fill(Path(CGRect(origin: .zero, size: size)),
-                         with: .linearGradient(Gradient(colors: [top, bottom]),
-                                               startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
+                         with: .linearGradient(Gradient(colors: [bottom, top]),
+                                               startPoint: CGPoint(x: 0, y: regionBottom),
+                                               endPoint: CGPoint(x: 0, y: regionTop)))
 
-            // 소품: 길 반대편 가장자리에
-            for number in region.stages {
-                let p = point(number)
-                let side: CGFloat = p.x > width / 2 ? -1 : 1
-                let symbol = region.props[number % region.props.count]
-                let x = width / 2 + side * width * (0.30 + 0.08 * CGFloat(number % 3))
-                let y = p.y - StageMapView.spacing * 0.45
+            // 소품: 길 반대편 가장자리에 (지역 입구에는 팻말이 있다)
+            let number = stage.number
+            if stage.numberInRegion != 1 {
+                let px = width / 2 + farSide * width * (0.30 + 0.08 * CGFloat(number % 3))
+                let py = height / 2
                 if number % 3 == 0 {
-                    drawPile(in: &context, at: CGPoint(x: x, y: y + 10), unit: 13, number: number)
+                    drawPile(in: &context, at: CGPoint(x: px, y: py + 2), unit: 13, number: number)
                 } else {
-                    let image = context.resolve(Image(systemName: symbol))
-                    var shaded = image
-                    shaded.shading = .color(region.propColor.opacity(0.55))
+                    var image = context.resolve(Image(systemName: region.props[number % region.props.count]))
+                    image.shading = .color(region.propColor.opacity(0.55))
                     let side = 22 + CGFloat(number % 4) * 4
-                    context.draw(shaded, in: CGRect(x: x - side / 2, y: y - side / 2, width: side, height: side))
+                    context.draw(image, in: CGRect(x: px - side / 2, y: py - side / 2, width: side, height: side))
                 }
             }
 
-            // 길: 앞 지역에서 들어와 다음 지역으로 나간다
-            let first = region.stages.lowerBound, last = region.stages.upperBound
-            let numbers = Array(max(1, first - 1)...min(Stage.count, last + 1))
+            // 길: 아래 스테이지에서 와서 위 스테이지로 간다. 줄마다 같은 곡선을 그려 이어 붙는다
             var road = Path()
+            let numbers = Array(max(1, number - 1)...min(Stage.count, number + 1))
             let points = numbers.map(point)
-            if let start = points.first {
-                road.move(to: start)
-                for i in 1..<points.count {
-                    let a = points[i - 1], b = points[i]
-                    let mid = CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
-                    road.addQuadCurve(to: mid, control: CGPoint(x: a.x, y: mid.y))
-                    road.addQuadCurve(to: b, control: CGPoint(x: b.x, y: mid.y))
-                }
+            road.move(to: points[0])
+            for i in 1..<points.count {
+                let a = points[i - 1], b = points[i]
+                let mid = CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
+                road.addQuadCurve(to: mid, control: CGPoint(x: a.x, y: mid.y))
+                road.addQuadCurve(to: b, control: CGPoint(x: b.x, y: mid.y))
             }
             context.stroke(road, with: .color(.white.opacity(0.75)), style: StrokeStyle(lineWidth: 18, lineCap: .round))
             context.stroke(road, with: .color(Theme.ink.opacity(0.22)),

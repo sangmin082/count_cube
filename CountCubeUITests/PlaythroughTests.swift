@@ -120,9 +120,10 @@ final class PlaythroughTests: XCTestCase {
         app.buttons["adventure"].tap()
         let first = app.buttons["stage-1"]
         XCTAssertTrue(first.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        shot("09-map-start")
         XCTAssertTrue(first.isHittable, "지도가 첫 스테이지로 스크롤되지 않음")
         XCTAssertFalse(app.buttons["stage-2"].isEnabled, "깨기 전에 다음 스테이지가 열려 있음")
-        shot("09-map-start")
 
         first.tap()
         XCTAssertEqual(element("gameTitle").label, "스테이지 1")
@@ -143,9 +144,10 @@ final class PlaythroughTests: XCTestCase {
         // 지도로 돌아오면 3번이 열려 있다
         app.buttons["map"].tap()
         XCTAssertTrue(app.buttons["stage-3"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        shot("11-map-progress")
         XCTAssertTrue(app.buttons["stage-3"].isEnabled)
         XCTAssertTrue(app.buttons["stage-3"].isHittable, "지도가 지금 스테이지로 스크롤되지 않음")
         XCTAssertFalse(app.buttons["stage-4"].isEnabled)
-        shot("11-map-progress")
     }
 }
